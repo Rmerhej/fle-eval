@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Champs d'un item, adaptés au type d'exercice -->
+<th:block th:fragment="champsItem(item, t)">
+    <div class="row g-2">
+        <div class="col-md-10" th:if="${t.name() != 'DICTEE' && t.name() != 'REMETTRE_EN_ORDRE'}">
+            <label class="form-label small mb-0" th:text="${t.name() == 'ASSOCIATION'} ? 'Élément de gauche' : (${t.name() == 'TEXTE_A_TROUS'} ? 'Phrase avec [trous]' : 'Énoncé')"></label>
+            <textarea class="form-control font-monospace" name="enonce" rows="2" th:text="${item?.enonce}"
+                      th:placeholder="${t.name() == 'TEXTE_A_TROUS'} ? 'Je [suis] allé au marché.' : ''"></textarea>
+        </div>
+        <div class="col-md-10" th:if="${t.name() == 'DICTEE' || t.name() == 'REMETTRE_EN_ORDRE'}">
+            <label class="form-label small mb-0">Consigne propre (optionnel)</label>
+            <input class="form-control" name="enonce" th:value="${item?.enonce}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-0">Points</label>
+            <input class="form-control" type="number" step="0.25" min="0.25" name="points" th:value="${item?.points ?: 1}">
+        </div>
+        <div class="col-12" th:if="${t.name() == 'QCM'}">
+            <label class="form-label small mb-0">Options (une par ligne, * devant les bonnes)</label>
+            <textarea class="form-control font-monospace" name="options" rows="4" th:text="${item?.options}" placeholder="* bonne réponse&#10;mauvaise réponse"></textarea>
+        </div>
+        <div class="col-12" th:if="${t.name() != 'QCM' && t.name() != 'TEXTE_A_TROUS' && t.name() != 'PRODUCTION_LIBRE'}">
+            <label class="form-label small mb-0" th:text="${t.name() == 'DICTEE'} ? 'Transcription attendue' : (${t.name() == 'VRAI_FAUX'} ? 'Réponse (vrai ou faux)' : (${t.name() == 'ASSOCIATION'} ? 'Élément de droite associé' : (${t.name() == 'REMETTRE_EN_ORDRE'} ? 'Phrase correcte' : 'Réponse(s) acceptée(s), séparées par |')))"></label>
+            <textarea class="form-control" name="reponseAttendue" rows="2" th:text="${item?.reponseAttendue}"></textarea>
+        </div>
+        <div class="col-12" th:if="${t.name() == 'DICTEE'}">
+            <label class="form-label small mb-0">Audio de cette phrase (sinon l'audio de l'exercice est utilisé)</label>
+            <div th:if="${item?.audio}" class="d-flex align-items-center gap-3 mb-1">
+                <audio controls th:src="@{/media/{n}(n=${item.audio})}"></audio>
+                <label class="form-check small"><input class="form-check-input" type="checkbox" name="retirerAudio" value="true"> retirer</label>
+            </div>
+            <input class="form-control form-control-sm" type="file" name="fichierAudio" accept="audio/*">
+        </div>
+        <input type="hidden" name="ordre" th:value="${item?.ordre ?: 0}">
+    </div>
+</th:block>
+</body>
+</html>

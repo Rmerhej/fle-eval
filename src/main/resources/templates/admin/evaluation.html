@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${evaluation.titre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <nav class="small mb-2"><a th:href="@{/admin}">Évaluations</a> / <span th:text="${evaluation.titre}"></span></nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1" th:text="${evaluation.titre}"></h1>
+            <div class="text-muted small">
+                <span th:if="${evaluation.niveau}" class="badge text-bg-secondary" th:text="${evaluation.niveau.libelle}"></span>
+                <span th:text="${evaluation.dureeMinutes} ? ${evaluation.dureeMinutes} + ' min' : 'Sans limite de temps'"></span> ·
+                <span th:text="${@vue.note(evaluation.pointsMax)} + ' points'"></span> ·
+                <span th:text="${evaluation.tentativesMax} + ' passage(s) autorisé(s)'"></span>
+                <span th:if="${evaluation.groupe}" th:text="' · groupe ' + ${evaluation.groupe}"></span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/admin/evaluations/{id}/modifier(id=${evaluation.id})}">Paramètres</a>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/evaluations/{id}/apercu(id=${evaluation.id})}" target="_blank">Aperçu</a>
+            <a class="btn btn-outline-primary" th:href="@{/admin/evaluations/{id}/resultats(id=${evaluation.id})}">Résultats (<span th:text="${nbTentatives}"></span>)</a>
+            <form th:action="@{/admin/evaluations/{id}/publier(id=${evaluation.id})}" method="post">
+                <button class="btn" th:classappend="${evaluation.publiee} ? 'btn-warning' : 'btn-success'"
+                        th:text="${evaluation.publiee} ? 'Retirer' : 'Publier'"></button>
+            </form>
+        </div>
+    </div>
+    <p th:if="${evaluation.description}" th:text="${evaluation.description}" class="pre"></p>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+        <h2 class="h5 mb-0">Exercices</h2>
+        <div class="dropdown">
+            <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">+ Ajouter un exercice</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li th:each="t : ${types}"><a class="dropdown-item" th:href="@{/admin/evaluations/{id}/exercices/nouveau(id=${evaluation.id},type=${t})}" th:text="${t.libelle}"></a></li>
+            </ul>
+        </div>
+    </div>
+    <div th:if="${evaluation.exercices.isEmpty()}" class="text-muted border rounded p-4 text-center">Aucun exercice.</div>
+    <div class="list-group">
+        <a th:each="ex,s : ${evaluation.exercices}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+           th:href="@{/admin/exercices/{id}(id=${ex.id})}">
+            <div>
+                <span class="fw-semibold" th:text="${s.count} + '. ' + ${ex.consigne}"></span>
+                <div class="small text-muted">
+                    <span th:text="${ex.type.libelle}"></span>
+                    <span th:if="${ex.competence}" th:text="' · ' + ${ex.competence.libelle}"></span>
+                    <span th:if="${ex.audio}"> · 🔊 audio</span>
+                </div>
+            </div>
+            <span class="badge text-bg-light border" th:text="${ex.items.size()} + ' question(s) · ' + ${@vue.note(ex.pointsMax)} + ' pt'"></span>
+        </a>
+    </div>
+
+    <div class="d-flex gap-2 mt-5">
+        <form th:action="@{/admin/evaluations/{id}/dupliquer(id=${evaluation.id})}" method="post">
+            <button class="btn btn-sm btn-outline-secondary">Dupliquer</button>
+        </form>
+        <form th:action="@{/admin/evaluations/{id}/supprimer(id=${evaluation.id})}" method="post" onsubmit="return confirm('Supprimer définitivement cette évaluation ?')">
+            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+        </form>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: evaluations
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/evaluations?useUnicode=true&characterEncoding=utf8&serverTimezone=Europe/Paris}
+    username: ${DB_USER:evaluations}
+    password: ${DB_PASSWORD:evaluations}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
+    properties:
+      hibernate.jdbc.time_zone: Europe/Paris
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 35MB
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:true}
+
+server:
+  port: 8080
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 4h
+  error:
+    whitelabel:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  stockage: ${APP_STOCKAGE:./data/media}
+  demo: ${APP_DEMO:false}
+  admin:
+    identifiant: ${ADMIN_IDENTIFIANT:admin}
+    mot-de-passe: ${ADMIN_MOT_DE_PASSE:admin}

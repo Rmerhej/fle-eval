@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administration')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Évaluations</h1>
+        <a class="btn btn-primary" th:href="@{/admin/evaluations/nouvelle}">+ Nouvelle évaluation</a>
+    </div>
+
+    <div th:if="${!aCorriger.isEmpty()}" class="alert alert-warning">
+        <strong th:text="${aCorriger.size()} + ' copie(s) à corriger'"></strong> (productions écrites) :
+        <a th:each="t,s : ${aCorriger}" th:href="@{/admin/tentatives/{id}(id=${t.id})}"
+           th:text="${t.apprenant.nomComplet} + ' – ' + ${t.evaluation.titre} + (${s.last} ? '' : ', ')"></a>
+    </div>
+
+    <p class="text-muted" th:text="${nbApprenants} + ' apprenant(s) inscrit(s)'"></p>
+
+    <div th:if="${evaluations.isEmpty()}" class="text-center text-muted py-5 border rounded">
+        Aucune évaluation pour l'instant. Commencez par en créer une.
+    </div>
+    <div class="table-responsive" th:unless="${evaluations.isEmpty()}">
+        <table class="table align-middle">
+            <thead><tr><th>Titre</th><th>Niveau</th><th>Exercices</th><th>Statut</th><th>Passages</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${evaluations}">
+                <td><a th:href="@{/admin/evaluations/{id}(id=${e.id})}" th:text="${e.titre}" class="fw-semibold"></a>
+                    <div class="small text-muted" th:if="${e.groupe}" th:text="'Groupe : ' + ${e.groupe}"></div></td>
+                <td><span class="badge text-bg-secondary" th:if="${e.niveau}" th:text="${e.niveau.libelle}"></span></td>
+                <td th:text="${e.exercices.size()}"></td>
+                <td><span th:if="${e.publiee}" class="badge text-bg-success">Publiée</span>
+                    <span th:unless="${e.publiee}" class="badge text-bg-light border">Brouillon</span></td>
+                <td th:text="${nbTentatives.get(e.id)}"></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/evaluations/{id}/resultats(id=${e.id})}">Résultats</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

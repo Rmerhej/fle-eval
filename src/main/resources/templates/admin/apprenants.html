@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apprenants')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <h1 class="h3 mb-3">Apprenants</h1>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Nom</th><th>Identifiant</th><th>Niveau</th><th>Groupe</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:if="${apprenants.isEmpty()}"><td colspan="5" class="text-muted">Aucun apprenant.</td></tr>
+                    <tr th:each="a : ${apprenants}" th:classappend="${!a.actif} ? 'text-muted'">
+                        <td><a th:href="@{/admin/apprenants/{id}(id=${a.id})}" th:text="${a.nom} + ' ' + ${a.prenom}"></a>
+                            <span th:unless="${a.actif}" class="badge text-bg-light border">désactivé</span></td>
+                        <td class="font-monospace small" th:text="${a.identifiant}"></td>
+                        <td th:text="${a.niveau?.libelle}"></td>
+                        <td th:text="${a.groupe}"></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/apprenants/{id}(id=${a.id})}">Fiche</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card mb-4">
+                <div class="card-header">Nouvel apprenant</div>
+                <form class="card-body" th:action="@{/admin/apprenants/creer}" method="post">
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input class="form-control" name="prenom" placeholder="Prénom *" required></div>
+                        <div class="col"><input class="form-control" name="nom" placeholder="Nom *" required></div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input class="form-control" name="identifiant" placeholder="Identifiant (auto)"></div>
+                        <div class="col"><input class="form-control" name="motDePasse" placeholder="Mot de passe (auto)"></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col"><select class="form-select" name="niveau"><option value="">Niveau</option>
+                            <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.libelle}"></option></select></div>
+                        <div class="col"><input class="form-control" name="groupe" placeholder="Groupe"></div>
+                    </div>
+                    <button class="btn btn-primary">Créer</button>
+                </form>
+            </div>
+            <div class="card">
+                <div class="card-header">Import en masse</div>
+                <form class="card-body" th:action="@{/admin/apprenants/importer}" method="post">
+                    <p class="small text-muted mb-2">Une ligne par apprenant (copier-coller depuis un tableur possible) :<br>
+                        <code>prénom;nom[;identifiant[;mot de passe[;groupe]]]</code><br>Identifiant et mot de passe sont générés s'ils sont absents.</p>
+                    <textarea class="form-control font-monospace mb-2" name="lignes" rows="5" placeholder="Fatou;Diallo&#10;Ahmed;Benali;;;A2 lundi"></textarea>
+                    <div class="d-flex gap-2">
+                        <select class="form-select" name="niveau" style="max-width: 10rem"><option value="">Niveau</option>
+                            <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.libelle}"></option></select>
+                        <button class="btn btn-outline-primary">Importer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

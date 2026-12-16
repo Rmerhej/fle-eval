@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: evaluations
+      MYSQL_USER: evaluations
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Définir DB_PASSWORD dans .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Définir DB_ROOT_PASSWORD dans .env}
+      TZ: Europe/Paris
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/evaluations?useUnicode=true&characterEncoding=utf8&serverTimezone=Europe/Paris
+      DB_USER: evaluations
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_IDENTIFIANT: ${ADMIN_IDENTIFIANT:-admin}
+      ADMIN_MOT_DE_PASSE: ${ADMIN_MOT_DE_PASSE:?Définir ADMIN_MOT_DE_PASSE dans .env}
+      APP_DEMO: ${APP_DEMO:-false}
+      TZ: Europe/Paris
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - media:/data/media
+
+volumes:
+  db-data:
+  media:

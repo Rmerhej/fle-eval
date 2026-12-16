@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Résultat')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5" style="max-width: 900px">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <nav class="small mb-2" th:if="${admin}"><a th:href="@{/admin}">Évaluations</a> /
+        <a th:href="@{/admin/evaluations/{id}/resultats(id=${evaluation.id})}">Résultats</a> /
+        <span th:text="${tentative.apprenant.nomComplet}"></span></nav>
+
+    <div class="card mb-4 text-center">
+        <div class="card-body">
+            <h1 class="h4" th:text="${evaluation.titre}"></h1>
+            <p class="text-muted mb-1" th:text="${tentative.apprenant.nomComplet} + ' · ' + ${#temporals.format(tentative.fin, 'dd/MM/yyyy HH:mm')} + ' · ' + ${@vue.duree(tentative.dureeSecondes)}"></p>
+            <div class="display-5 fw-semibold my-2" th:text="${#numbers.formatDecimal(tentative.noteSur20, 1, 1, 'COMMA')} + ' / 20'"></div>
+            <div class="text-muted" th:text="${@vue.note(tentative.score)} + ' point(s) sur ' + ${@vue.note(tentative.scoreMax)}"></div>
+            <div th:if="${tentative.correctionEnAttente}" class="alert alert-warning mt-3 mb-0">
+                Certaines réponses (production écrite) seront corrigées par votre formateur : la note peut encore changer.</div>
+            <div th:if="${tentative.horsDelai}" class="badge text-bg-danger mt-2">Envoyée après la fin du temps</div>
+        </div>
+    </div>
+
+    <div class="card mb-4" th:unless="${parCompetence.isEmpty()}">
+        <div class="card-header">Par compétence</div>
+        <div class="card-body">
+            <div class="row align-items-center mb-2" th:each="e : ${parCompetence}" th:with="pct=${e.value[1] == 0 ? 0 : 100 * e.value[0] / e.value[1]}">
+                <div class="col-5 col-md-4" th:text="${e.key.libelle}"></div>
+                <div class="col-7 col-md-8">
+                    <div class="progress" style="height: 1.4rem">
+                        <div class="progress-bar" th:classappend="${pct < 50} ? 'bg-warning' : 'bg-success'" th:style="'width:' + ${pct} + '%'"
+                             th:text="${#numbers.formatDecimal(pct, 1, 0)} + ' %'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:if="${admin || evaluation.afficherCorrection}">
+        <h2 class="h5 mb-3">Correction</h2>
+        <th:block th:each="r,s : ${tentative.reponses}" th:with="ex=${r.item.exercice}">
+            <h3 class="h6 mt-4 text-primary" th:if="${s.first || tentative.reponses[s.index - 1].item.exercice.id != ex.id}"
+                th:text="${ex.consigne}"></h3>
+            <div class="card mb-2 reponse" th:id="'reponse-' + ${r.id}"
+                 th:classappend="${r.enAttente} ? 'border-warning' : (${r.juste} ? 'border-success' : (${r.partiel} ? 'border-warning' : 'border-danger'))">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div class="flex-grow-1">
+                            <div class="small text-muted" th:if="${r.item.enonce}" th:text="${@vue.enonceSansReponses(r.item.enonce)}"></div>
+                            <div><span class="small text-muted">Votre réponse : </span>
+                                <span class="pre fw-semibold" th:text="${#strings.isEmpty(r.valeur)} ? '(vide)' : (${ex.type.name() == 'TEXTE_A_TROUS'} ? ${@vue.uneLigne(r.valeur)} : ${r.valeur})"></span></div>
+                            <div class="small pre mt-1" th:text="${r.correction}"></div>
+                            <div class="small mt-1 text-primary pre" th:if="${r.commentaireFormateur}" th:text="'Commentaire du formateur : ' + ${r.commentaireFormateur}"></div>
+                        </div>
+                        <div class="text-nowrap fw-semibold" th:text="${r.enAttente} ? '? / ' + ${@vue.note(r.pointsMax)} : ${@vue.note(r.points)} + ' / ' + ${@vue.note(r.pointsMax)}"></div>
+                    </div>
+                    <form th:if="${admin}" class="row g-2 mt-1 align-items-center" method="post" th:action="@{/admin/reponses/{id}/noter(id=${r.id})}">
+                        <div class="col-auto"><input class="form-control form-control-sm" type="number" name="points" step="0.25" min="0"
+                                                     th:max="${r.pointsMax}" th:value="${r.points}" style="width: 6rem"></div>
+                        <div class="col"><input class="form-control form-control-sm" name="commentaire" th:value="${r.commentaireFormateur}" placeholder="Commentaire pour l'apprenant"></div>
+                        <div class="col-auto"><button class="btn btn-sm" th:classappend="${r.enAttente} ? 'btn-warning' : 'btn-outline-secondary'"
+                                                      th:text="${r.enAttente} ? 'Noter' : 'Ajuster'"></button></div>
+                    </form>
+                </div>
+            </div>
+        </th:block>
+    </th:block>
+    <div class="text-center mt-4" th:unless="${admin}"><a class="btn btn-primary" th:href="@{/apprenant}">Retour à mes évaluations</a></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

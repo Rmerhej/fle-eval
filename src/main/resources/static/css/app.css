@@ -1,0 +1,9 @@
+.pre { white-space: pre-line; }
+.support { background: #f8f9fa; border-left: 4px solid #0d6efd; padding: .75rem 1rem; font-size: 1.1rem; }
+.trou { min-width: 6ch; border-width: 0 0 2px 0; border-radius: 0; padding: 0 .25rem; font-size: inherit; background: #f3f7ff; }
+.trou:focus { box-shadow: none; border-color: #0d6efd; }
+body.passage { padding-bottom: 5rem; }
+.clavier .lettre { min-width: 2.4rem; font-size: 1.1rem; }
+.mot.utilise { opacity: .35; }
+#chrono.urgent { background: #dc3545 !important; }
+@media print { nav, .clavier, form button { display: none !important; } }

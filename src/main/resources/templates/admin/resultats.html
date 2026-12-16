@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Résultats')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <nav class="small mb-2"><a th:href="@{/admin}">Évaluations</a> /
+        <a th:href="@{/admin/evaluations/{id}(id=${evaluation.id})}" th:text="${evaluation.titre}"></a> / Résultats</nav>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Résultats</h1>
+        <a class="btn btn-outline-primary" th:href="@{/admin/evaluations/{id}/resultats.csv(id=${evaluation.id})}">Exporter en CSV (Excel)</a>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="card card-body text-center"><div class="small text-muted">Copies rendues</div><div class="fs-3 fw-semibold" th:text="${nbTerminees}"></div></div></div>
+        <div class="col-6 col-md-3"><div class="card card-body text-center"><div class="small text-muted">Moyenne /20</div><div class="fs-3 fw-semibold" th:text="${nbTerminees > 0} ? ${#numbers.formatDecimal(moyenne, 1, 1, 'COMMA')} : '—'"></div></div></div>
+    </div>
+
+    <div class="table-responsive mb-5">
+        <table class="table align-middle">
+            <thead><tr><th>Apprenant</th><th>Groupe</th><th>Date</th><th>Durée</th><th>Score</th><th>/20</th><th></th></tr></thead>
+            <tbody>
+            <tr th:if="${tentatives.isEmpty()}"><td colspan="7" class="text-muted">Personne n'a encore passé cette évaluation.</td></tr>
+            <tr th:each="t : ${tentatives}">
+                <td th:text="${t.apprenant.nom} + ' ' + ${t.apprenant.prenom}"></td>
+                <td th:text="${t.apprenant.groupe}"></td>
+                <td th:text="${#temporals.format(t.debut, 'dd/MM/yyyy HH:mm')}"></td>
+                <td><span th:if="${t.terminee}" th:text="${@vue.duree(t.dureeSecondes)}"></span>
+                    <span th:if="${t.horsDelai}" class="badge text-bg-danger">hors délai</span></td>
+                <td>
+                    <span th:if="${t.terminee}" th:text="${@vue.note(t.score)} + ' / ' + ${@vue.note(t.scoreMax)}"></span>
+                    <span th:unless="${t.terminee}" class="badge text-bg-info">en cours</span>
+                    <span th:if="${t.correctionEnAttente}" class="badge text-bg-warning">à corriger</span>
+                </td>
+                <td class="fw-semibold" th:text="${t.terminee} ? ${#numbers.formatDecimal(t.noteSur20, 1, 1, 'COMMA')} : ''"></td>
+                <td class="text-end text-nowrap">
+                    <a th:if="${t.terminee}" class="btn btn-sm btn-outline-secondary" th:href="@{/admin/tentatives/{id}(id=${t.id})}">Copie</a>
+                    <form class="d-inline" th:action="@{/admin/tentatives/{id}/supprimer(id=${t.id})}" method="post"
+                          onsubmit="return confirm('Supprimer cette tentative ? L\'apprenant pourra repasser l\'évaluation.')">
+                        <button class="btn btn-sm btn-link text-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5">Réussite par question</h2>
+    <p class="small text-muted">Pour repérer les points de langue mal acquis ou les questions mal formulées.</p>
+    <table class="table table-sm">
+        <thead><tr><th>Exercice</th><th>Question</th><th>Réponses</th><th style="width: 30%">Taux de réussite</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${stats}">
+            <td class="small" th:text="${s.exercice().type.libelle}"></td>
+            <td class="small" th:text="${s.item().enonce ?: s.item().reponseAttendue}"></td>
+            <td th:text="${s.nbReponses()}"></td>
+            <td>
+                <div class="progress" th:if="${s.nbReponses() > 0}" role="progressbar">
+                    <div class="progress-bar" th:classappend="${s.tauxReussite() < 40} ? 'bg-danger' : (${s.tauxReussite() < 70} ? 'bg-warning' : 'bg-success')"
+                         th:style="'width:' + ${s.tauxReussite()} + '%'" th:text="${#numbers.formatDecimal(s.tauxReussite(), 1, 0)} + ' %'"></div>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

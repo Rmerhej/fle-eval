@@ -1,0 +1,149 @@
+package fr.fle.evaluations.web;
+
+import fr.fle.evaluations.model.Niveau;
+import fr.fle.evaluations.model.Role;
+import fr.fle.evaluations.model.Utilisateur;
+import fr.fle.evaluations.repository.TentativeRepository;
+import fr.fle.evaluations.repository.UtilisateurRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.List;
+
+@Controller
+@RequestMapping("/admin/apprenants")
+@RequiredArgsConstructor
+public class AdminUtilisateurController {
+
+    private static final String ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
+    private final SecureRandom random = new SecureRandom();
+
+    private final UtilisateurRepository utilisateurs;
+    private final TentativeRepository tentatives;
+    private final PasswordEncoder encoder;
+
+    @GetMapping
+    public String liste(Model model) {
+        model.addAttribute("apprenants", utilisateurs.findByRoleOrderByNomAscPrenomAsc(Role.APPRENANT));
+        model.addAttribute("niveaux", Niveau.values());
+        return "admin/apprenants";
+    }
+
+    @GetMapping("/{id}")
+    public String fiche(@PathVariable Long id, Model model) {
+        Utilisateur u = trouver(id);
+        model.addAttribute("apprenant", u);
+        model.addAttribute("tentatives", tentatives.findByApprenantOrderByDebutDesc(u));
+        model.addAttribute("niveaux", Niveau.values());
+        return "admin/apprenant";
+    }
+
+    @PostMapping("/creer")
+    public String creer(@RequestParam String prenom, @RequestParam String nom,
+                        @RequestParam(required = false) String identifiant,
+                        @RequestParam(required = false) String motDePasse,
+                        @RequestParam(required = false) Niveau niveau,
+                        @RequestParam(required = false) String groupe,
+                        RedirectAttributes ra) {
+        try {
+            String mdp = motDePasse == null || motDePasse.isBlank() ? motDePasseAleatoire() : motDePasse;
+            Utilisateur u = creerApprenant(prenom, nom, identifiant, mdp, niveau, groupe);
+            ra.addFlashAttribute("succes", "Apprenant créé. Identifiant : " + u.getIdentifiant() + " — mot de passe : " + mdp);
+        } catch (IllegalArgumentException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/admin/apprenants";
+    }
+
+    /** Import en masse : une ligne par apprenant « prénom;nom[;identifiant[;mot de passe[;groupe]]] ». */
+    @PostMapping("/importer")
+    @Transactional
+    public String importer(@RequestParam String lignes, @RequestParam(required = false) Niveau niveau, Model model) {
+        List<String[]> crees = new ArrayList<>();
+        List<String> erreurs = new ArrayList<>();
+        for (String ligne : lignes.split("\\R")) {
+            if (ligne.isBlank()) continue;
+            String[] c = ligne.split("[;\\t]", -1);
+            try {
+                if (c.length < 2) throw new IllegalArgumentException("il faut au moins prénom;nom");
+                String mdp = c.length > 3 && !c[3].isBlank() ? c[3].trim() : motDePasseAleatoire();
+                Utilisateur u = creerApprenant(c[0], c[1], c.length > 2 ? c[2] : null, mdp, niveau, c.length > 4 ? c[4] : null);
+                crees.add(new String[]{u.getNomComplet(), u.getIdentifiant(), mdp});
+            } catch (IllegalArgumentException e) {
+                erreurs.add(ligne + " → " + e.getMessage());
+            }
+        }
+        model.addAttribute("crees", crees);
+        model.addAttribute("erreurs", erreurs);
+        return "admin/import-resultat";
+    }
+
+    @PostMapping("/{id}/modifier")
+    public String modifier(@PathVariable Long id, @RequestParam String prenom, @RequestParam String nom,
+                           @RequestParam(required = false) Niveau niveau, @RequestParam(required = false) String groupe,
+                           @RequestParam(defaultValue = "false") boolean actif, RedirectAttributes ra) {
+        Utilisateur u = trouver(id);
+        u.setPrenom(prenom.trim());
+        u.setNom(nom.trim());
+        u.setNiveau(niveau);
+        u.setGroupe(groupe == null || groupe.isBlank() ? null : groupe.trim());
+        u.setActif(actif);
+        utilisateurs.save(u);
+        ra.addFlashAttribute("succes", "Fiche mise à jour.");
+        return "redirect:/admin/apprenants/" + id;
+    }
+
+    @PostMapping("/{id}/mot-de-passe")
+    public String reinitialiser(@PathVariable Long id, RedirectAttributes ra) {
+        Utilisateur u = trouver(id);
+        String mdp = motDePasseAleatoire();
+        u.setMotDePasse(encoder.encode(mdp));
+        utilisateurs.save(u);
+        ra.addFlashAttribute("succes", "Nouveau mot de passe pour " + u.getIdentifiant() + " : " + mdp);
+        return "redirect:/admin/apprenants/" + id;
+    }
+
+    private Utilisateur creerApprenant(String prenom, String nom, String identifiant, String mdp, Niveau niveau, String groupe) {
+        prenom = prenom == null ? "" : prenom.trim();
+        nom = nom == null ? "" : nom.trim();
+        if (prenom.isEmpty() || nom.isEmpty()) throw new IllegalArgumentException("prénom et nom obligatoires");
+        String id = identifiant == null || identifiant.isBlank() ? identifiantLibre(prenom, nom) : identifiant.trim().toLowerCase();
+        if (utilisateurs.existsByIdentifiant(id)) throw new IllegalArgumentException("l'identifiant « " + id + " » existe déjà");
+        if (mdp.length() < 6) throw new IllegalArgumentException("mot de passe trop court (6 caractères minimum)");
+        Utilisateur u = new Utilisateur();
+        u.setPrenom(prenom);
+        u.setNom(nom);
+        u.setIdentifiant(id);
+        u.setMotDePasse(encoder.encode(mdp));
+        u.setRole(Role.APPRENANT);
+        u.setNiveau(niveau);
+        u.setGroupe(groupe == null || groupe.isBlank() ? null : groupe.trim());
+        return utilisateurs.save(u);
+    }
+
+    /** prenom.nom sans accents, suffixé si déjà pris. */
+    private String identifiantLibre(String prenom, String nom) {
+        String base = fr.fle.evaluations.service.Texte.sansAccents((prenom + "." + nom).toLowerCase())
+                .replaceAll("[^a-z0-9.]", "");
+        String id = base;
+        for (int i = 2; utilisateurs.existsByIdentifiant(id); i++) id = base + i;
+        return id;
+    }
+
+    private String motDePasseAleatoire() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++) sb.append(ALPHABET.charAt(random.nextInt(ALPHABET.length())));
+        return sb.toString();
+    }
+
+    private Utilisateur trouver(Long id) {
+        return utilisateurs.findById(id).filter(u -> u.getRole() == Role.APPRENANT).orElseThrow(NonTrouveException::new);
+    }
+}

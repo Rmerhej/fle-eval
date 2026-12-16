@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} + ' · Évaluations FLE'">Évaluations FLE</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="nav" class="navbar navbar-expand-md navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" th:href="@{/}">Évaluations FLE</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto" sec:authorize="hasRole('ADMIN')">
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin}">Évaluations</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/apprenants}">Apprenants</a></li>
+            </ul>
+            <ul class="navbar-nav me-auto" sec:authorize="hasRole('APPRENANT')">
+                <li class="nav-item"><a class="nav-link" th:href="@{/apprenant}">Mes évaluations</a></li>
+            </ul>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="d-flex align-items-center gap-2">
+                <span class="navbar-text text-white-50 small" sec:authentication="name"></span>
+                <button class="btn btn-sm btn-outline-light">Se déconnecter</button>
+            </form>
+        </div>
+    </div>
+</nav>
+<div th:fragment="alertes">
+    <div th:if="${succes}" class="alert alert-success alert-dismissible fade show" style="white-space: pre-line">
+        <span th:text="${succes}"></span><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${erreur}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${erreur}"></span><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Import')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <h1 class="h3 mb-3">Résultat de l'import</h1>
+    <div class="alert alert-warning">Notez ou imprimez ces mots de passe maintenant : ils ne seront plus affichés.</div>
+    <table class="table" th:unless="${crees.isEmpty()}">
+        <thead><tr><th>Apprenant</th><th>Identifiant</th><th>Mot de passe</th></tr></thead>
+        <tbody><tr th:each="c : ${crees}"><td th:text="${c[0]}"></td><td class="font-monospace" th:text="${c[1]}"></td><td class="font-monospace" th:text="${c[2]}"></td></tr></tbody>
+    </table>
+    <div th:unless="${erreurs.isEmpty()}" class="alert alert-danger">
+        <strong>Lignes ignorées :</strong>
+        <ul class="mb-0"><li th:each="e : ${erreurs}" th:text="${e}"></li></ul>
+    </div>
+    <button class="btn btn-outline-secondary" onclick="window.print()">Imprimer</button>
+    <a class="btn btn-primary" th:href="@{/admin/apprenants}">Retour</a>
+</main>
+</body>
+</html>

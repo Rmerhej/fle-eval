@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${evaluation.titre})}"></head>
+<body class="passage">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5" style="max-width: 900px">
+    <div th:if="${apercu}" class="alert alert-info">Aperçu : c'est ce que verront les apprenants. Les réponses ne sont pas enregistrées.</div>
+
+    <div class="sticky-top bg-body py-2 mb-3 border-bottom d-flex justify-content-between align-items-center" style="top: 0">
+        <h1 class="h4 mb-0" th:text="${evaluation.titre}"></h1>
+        <span id="chrono" class="badge text-bg-dark fs-6" th:if="${secondesRestantes != null}"
+              th:attr="data-restant=${secondesRestantes}">--:--</span>
+    </div>
+    <p class="pre text-muted" th:if="${evaluation.description}" th:text="${evaluation.description}"></p>
+
+    <form id="formulaire" method="post" autocomplete="off" spellcheck="false"
+          th:action="${apercu} ? '#' : @{/apprenant/tentatives/{id}(id=${tentative.id})}"
+          th:attr="data-cle=${apercu} ? 'apercu' : 'tentative-' + ${tentative.id}">
+
+        <section class="card mb-4 exercice" th:each="ex,s : ${evaluation.exercices}">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <strong th:text="'Exercice ' + ${s.count}"></strong>
+                    <span class="small text-muted" th:text="${@vue.note(ex.pointsMax)} + ' point(s)'"></span>
+                </div>
+                <div class="fs-5" th:text="${ex.consigne}"></div>
+            </div>
+            <div class="card-body">
+                <div th:if="${ex.support}" class="support pre mb-3" th:text="${ex.support}"></div>
+                <div th:if="${ex.audio}" class="mb-3">
+                    <audio controls controlsList="nodownload noplaybackrate" preload="metadata" class="w-100 audio-limite"
+                           th:src="@{/media/{n}(n=${ex.audio})}" th:attr="data-ecoutes-max=${ex.ecoutesMax},data-cle='ex' + ${ex.id}"></audio>
+                    <div class="small text-muted ecoutes" th:if="${ex.ecoutesMax}"></div>
+                </div>
+
+                <div class="item mb-4" th:each="item,si : ${ex.items}" th:with="t=${ex.type.name()},n='r_' + ${item.id}">
+
+                    <!-- Texte à trous -->
+                    <p th:if="${t == 'TEXTE_A_TROUS'}" class="lh-lg fs-5">
+                        <th:block th:each="seg : ${@vue.segments(item)}">
+                            <span th:unless="${seg.trou()}" th:text="${seg.texte()}"></span>
+                            <input th:if="${seg.trou()}" class="form-control d-inline-block trou" type="text" th:name="${n} + '_' + ${seg.index()}"
+                                   th:style="'width:' + ${@vue.largeurTrou(seg)} + 'ch'">
+                        </th:block>
+                    </p>
+
+                    <!-- Dictée -->
+                    <th:block th:if="${t == 'DICTEE'}">
+                        <p th:if="${item.enonce}" th:text="${item.enonce}"></p>
+                        <div th:if="${item.audio}" class="mb-2">
+                            <audio controls controlsList="nodownload noplaybackrate" preload="metadata" class="w-100 audio-limite"
+                                   th:src="@{/media/{n}(n=${item.audio})}" th:attr="data-ecoutes-max=${ex.ecoutesMax},data-cle='it' + ${item.id}"></audio>
+                            <div class="small text-muted ecoutes" th:if="${ex.ecoutesMax}"></div>
+                        </div>
+                        <textarea class="form-control fs-5" rows="3" th:name="${n}" th:placeholder="'Phrase ' + ${si.count} + ' : écrivez ce que vous entendez'"></textarea>
+                    </th:block>
+
+                    <!-- QCM -->
+                    <fieldset th:if="${t == 'QCM'}">
+                        <legend class="fs-5" th:text="${si.count} + '. ' + ${item.enonce}"></legend>
+                        <div class="small text-muted mb-1" th:if="${item.choixMultiple}">Plusieurs réponses possibles.</div>
+                        <div class="form-check" th:each="o,so : ${item.optionsAffichees}">
+                            <input class="form-check-input" th:type="${item.choixMultiple} ? 'checkbox' : 'radio'" th:name="${n}"
+                                   th:value="${so.index}" th:id="${n} + '-' + ${so.index}">
+                            <label class="form-check-label fs-5" th:for="${n} + '-' + ${so.index}" th:text="${o}"></label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Vrai / Faux -->
+                    <div th:if="${t == 'VRAI_FAUX'}" class="d-flex flex-wrap align-items-center gap-3">
+                        <span class="fs-5 flex-grow-1" th:text="${si.count} + '. ' + ${item.enonce}"></span>
+                        <div class="btn-group" role="group">
+                            <input type="radio" class="btn-check" th:name="${n}" value="vrai" th:id="${n} + '-v'">
+                            <label class="btn btn-outline-success" th:for="${n} + '-v'">Vrai</label>
+                            <input type="radio" class="btn-check" th:name="${n}" value="faux" th:id="${n} + '-f'">
+                            <label class="btn btn-outline-danger" th:for="${n} + '-f'">Faux</label>
+                        </div>
+                    </div>
+
+                    <!-- Réponse courte -->
+                    <div th:if="${t == 'REPONSE_COURTE'}">
+                        <label class="form-label fs-5" th:for="${n}" th:text="${si.count} + '. ' + ${item.enonce}"></label>
+                        <input class="form-control fs-5" type="text" th:name="${n}" th:id="${n}">
+                    </div>
+
+                    <!-- Remettre dans l'ordre -->
+                    <div th:if="${t == 'REMETTRE_EN_ORDRE'}" class="ordre">
+                        <p th:if="${item.enonce}" th:text="${item.enonce}"></p>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <button type="button" class="btn btn-outline-primary mot" th:each="m : ${@vue.motsMelanges(item)}" th:text="${m}"></button>
+                        </div>
+                        <div class="input-group">
+                            <input class="form-control fs-5 phrase" type="text" th:name="${n}" placeholder="Cliquez sur les mots dans l'ordre">
+                            <button type="button" class="btn btn-outline-secondary effacer">Effacer</button>
+                        </div>
+                    </div>
+
+                    <!-- Association -->
+                    <div th:if="${t == 'ASSOCIATION'}" class="row align-items-center g-2">
+                        <div class="col-5 fs-5" th:text="${item.enonce}"></div>
+                        <div class="col-1 text-center">→</div>
+                        <div class="col-6">
+                            <select class="form-select fs-5" th:name="${n}">
+                                <option value="">— choisir —</option>
+                                <option th:each="c : ${@vue.choixAssociation(ex)}" th:value="${c}" th:text="${c}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Production libre -->
+                    <div th:if="${t == 'PRODUCTION_LIBRE'}">
+                        <label class="form-label fs-5" th:for="${n}" th:text="${item.enonce}"></label>
+                        <textarea class="form-control fs-5 compte-mots" rows="7" th:name="${n}" th:id="${n}"></textarea>
+                        <div class="small text-muted text-end nb-mots">0 mot</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="text-center mb-5" th:unless="${apercu}">
+            <button class="btn btn-success btn-lg px-5" id="envoyer">J'ai terminé, envoyer mes réponses</button>
+        </div>
+    </form>
+</main>
+
+<div class="clavier fixed-bottom bg-body-tertiary border-top py-2">
+    <div class="container d-flex flex-wrap gap-1 justify-content-center">
+        <span class="small text-muted me-2 align-self-center">Accents :</span>
+        <button type="button" class="btn btn-sm btn-light border lettre" th:each="c : ${'à â ç é è ê ë î ï ô ù û ü œ À Ç É È « » ’'.split(' ')}" th:text="${c}"></button>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/passer.js}"></script>
+</body>
+</html>

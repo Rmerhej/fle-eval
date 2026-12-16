@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Exercice')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5" th:with="t=${exercice.type}">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <nav class="small mb-2"><a th:href="@{/admin}">Évaluations</a> /
+        <a th:href="@{/admin/evaluations/{id}(id=${evaluation.id})}" th:text="${evaluation.titre}"></a> / Exercice</nav>
+    <h1 class="h3 mb-3" th:text="${exercice.id} ? 'Exercice : ' + ${t.libelle} : 'Nouvel exercice : ' + ${t.libelle}"></h1>
+    <div th:if="${verrouille}" class="alert alert-info">Cette évaluation a déjà été passée : vous pouvez corriger les textes mais pas supprimer de questions.
+        Modifier une réponse attendue ne recalcule pas les notes déjà enregistrées.</div>
+
+    <form th:action="@{/admin/exercices/enregistrer}" method="post" enctype="multipart/form-data" class="card card-body mb-4">
+        <input type="hidden" name="id" th:value="${exercice.id}">
+        <input type="hidden" name="evaluationId" th:value="${evaluation.id}">
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Type</label>
+                <select class="form-select" name="type">
+                    <option th:each="ty : ${types}" th:value="${ty}" th:text="${ty.libelle}" th:selected="${ty == t}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Compétence évaluée</label>
+                <select class="form-select" name="competence">
+                    <option value="">—</option>
+                    <option th:each="c : ${competences}" th:value="${c}" th:text="${c.libelle}" th:selected="${exercice.competence == c}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Ordre</label>
+                <input class="form-control" type="number" name="ordre" th:value="${exercice.ordre}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Écoutes max</label>
+                <input class="form-control" type="number" min="0" name="ecoutesMax" th:value="${exercice.ecoutesMax}" placeholder="∞">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Consigne *</label>
+            <input class="form-control" name="consigne" th:value="${exercice.consigne}" required maxlength="500">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Texte support <span class="text-muted small">(document à lire, optionnel)</span></label>
+            <textarea class="form-control" name="support" rows="4" th:text="${exercice.support}"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Audio support <span class="text-muted small">(compréhension orale ou dictée d'un seul tenant ; mp3, wav, ogg, m4a)</span></label>
+            <div th:if="${exercice.audio}" class="d-flex align-items-center gap-3 mb-2">
+                <audio controls th:src="@{/media/{n}(n=${exercice.audio})}"></audio>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="retirerAudio" value="true"> retirer</label>
+            </div>
+            <input class="form-control" type="file" name="fichierAudio" accept="audio/*">
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary">Enregistrer l'exercice</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/evaluations/{id}(id=${evaluation.id})}">Retour à l'évaluation</a>
+        </div>
+    </form>
+
+    <th:block th:if="${exercice.id}">
+        <h2 class="h5">Questions <span class="text-muted small" th:text="'(' + ${exercice.items.size()} + ')'"></span></h2>
+        <div class="alert alert-light border small"><strong>Mode d'emploi :</strong> <span th:text="${t.aide}"></span></div>
+
+        <div th:each="item,s : ${exercice.items}" class="card mb-3" th:id="'item-' + ${item.id}">
+            <div class="card-body">
+                <form th:action="@{/admin/exercices/{id}/items(id=${exercice.id})}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="itemId" th:value="${item.id}">
+                    <div th:replace="~{fragments/item :: champsItem(${item}, ${t})}"></div>
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn btn-sm btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+                <form th:action="@{/admin/items/{id}/supprimer(id=${item.id})}" method="post" class="mt-2 text-end" th:unless="${verrouille}"
+                      onsubmit="return confirm('Supprimer cette question ?')">
+                    <button class="btn btn-sm btn-link text-danger p-0">Supprimer la question</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-primary">
+            <div class="card-header bg-primary-subtle">Ajouter une question</div>
+            <div class="card-body">
+                <form th:action="@{/admin/exercices/{id}/items(id=${exercice.id})}" method="post" enctype="multipart/form-data">
+                    <div th:replace="~{fragments/item :: champsItem(${null}, ${t})}"></div>
+                    <button class="btn btn-primary mt-2">Ajouter</button>
+                </form>
+            </div>
+        </div>
+
+        <form th:action="@{/admin/exercices/{id}/supprimer(id=${exercice.id})}" method="post" class="mt-5" th:unless="${verrouille}"
+              onsubmit="return confirm('Supprimer cet exercice et toutes ses questions ?')">
+            <button class="btn btn-sm btn-outline-danger">Supprimer l'exercice</button>
+        </form>
+    </th:block>
+</main>
+
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

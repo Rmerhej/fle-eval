@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${apprenant.nomComplet})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <nav class="small mb-2"><a th:href="@{/admin/apprenants}">Apprenants</a> / <span th:text="${apprenant.nomComplet}"></span></nav>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <form class="card card-body" th:action="@{/admin/apprenants/{id}/modifier(id=${apprenant.id})}" method="post">
+                <p class="font-monospace small mb-3" th:text="'Identifiant : ' + ${apprenant.identifiant}"></p>
+                <input class="form-control mb-2" name="prenom" th:value="${apprenant.prenom}" required>
+                <input class="form-control mb-2" name="nom" th:value="${apprenant.nom}" required>
+                <select class="form-select mb-2" name="niveau"><option value="">Niveau</option>
+                    <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.libelle}" th:selected="${apprenant.niveau == n}"></option></select>
+                <input class="form-control mb-2" name="groupe" th:value="${apprenant.groupe}" placeholder="Groupe">
+                <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="actif" value="true" th:checked="${apprenant.actif}"> Compte actif</label>
+                <button class="btn btn-primary">Enregistrer</button>
+            </form>
+            <form class="mt-2" th:action="@{/admin/apprenants/{id}/mot-de-passe(id=${apprenant.id})}" method="post">
+                <button class="btn btn-sm btn-outline-secondary">Générer un nouveau mot de passe</button>
+            </form>
+        </div>
+        <div class="col-lg-8">
+            <h2 class="h5">Évaluations passées</h2>
+            <table class="table">
+                <thead><tr><th>Évaluation</th><th>Date</th><th>Note /20</th><th></th></tr></thead>
+                <tbody>
+                <tr th:if="${tentatives.isEmpty()}"><td colspan="4" class="text-muted">Aucune.</td></tr>
+                <tr th:each="t : ${tentatives}">
+                    <td th:text="${t.evaluation.titre}"></td>
+                    <td th:text="${#temporals.format(t.debut, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td><span th:if="${t.terminee}" th:text="${#numbers.formatDecimal(t.noteSur20, 1, 1, 'COMMA')}"></span>
+                        <span th:unless="${t.terminee}" class="badge text-bg-info">en cours</span></td>
+                    <td><a th:if="${t.terminee}" th:href="@{/admin/tentatives/{id}(id=${t.id})}">Détail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
