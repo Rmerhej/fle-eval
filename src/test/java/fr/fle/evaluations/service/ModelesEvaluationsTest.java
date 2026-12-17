@@ -51,6 +51,20 @@ class ModelesEvaluationsTest {
     }
 
     @Test
+    void restauration_imagesEtReponses(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
+        StockageService stockage = new StockageService(dossier.toString());
+        Evaluation e = new ModelesEvaluations(null, stockage).restauration();
+        List<Item> items = e.getExercices().stream().flatMap(x -> x.getItems().stream()).toList();
+        assertThat(items).hasSize(25).allSatisfy(i -> assertThat(java.nio.file.Files.size(stockage.chemin(i.getImage()))).isPositive());
+        for (Exercice ex : e.getExercices())
+            for (Item i : ex.getItems())
+                for (String alt : Texte.alternatives(i.getReponseAttendue()))
+                    assertThat(correction.corriger(i, ex.getType(), List.of(alt), false).points()).as(alt).isEqualTo(1);
+        Item addition = items.getLast();
+        assertThat(correction.corriger(addition, TypeExercice.IMAGE_NOM, List.of("L’addition"), false).points()).isEqualTo(1);
+    }
+
+    @Test
     void a1_erreursTypiquesSanctionnees() {
         Evaluation e = ModelesEvaluations.a1Bases();
         Exercice etreAvoir = e.getExercices().getFirst();

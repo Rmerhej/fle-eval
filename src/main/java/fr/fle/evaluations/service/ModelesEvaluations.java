@@ -20,6 +20,7 @@ public class ModelesEvaluations {
 
     static final String TITRE_A1_BASES = "A1 – Les bases : être, avoir, genre, nombre, possessifs, négation";
     static final String TITRE_A1_IMAGES = "A1 – Le vocabulaire en images : nommer les objets";
+    static final String TITRE_RESTAURATION = "Restauration – Le vocabulaire du restaurant en images";
 
     private final EvaluationRepository evaluations;
     private final StockageService stockage;
@@ -44,6 +45,7 @@ public class ModelesEvaluations {
         Map<String, Modele> m = new LinkedHashMap<>();
         m.put("a1-bases", new Modele(TITRE_A1_BASES, ModelesEvaluations::a1Bases));
         m.put("a1-images", new Modele(TITRE_A1_IMAGES, this::a1Images));
+        m.put("restauration", new Modele(TITRE_RESTAURATION, this::restauration));
         return m;
     }
 
@@ -91,6 +93,55 @@ public class ModelesEvaluations {
                 .image(image("parapluie"), "un parapluie")
                 .image(image("lunettes"), "des lunettes|une paire de lunettes")
                 .image(image("chaussures"), "des chaussures|des baskets|une paire de chaussures");
+        return e;
+    }
+
+    /** Vocabulaire de la restauration (A1-A2) : couverts, boissons, plats, desserts, au restaurant. */
+    Evaluation restauration() {
+        Evaluation e = new Evaluation();
+        e.setTitre(TITRE_RESTAURATION);
+        e.setDescription("""
+                Regardez chaque image et écrivez le nom avec « un », « une », « des » ou « le », « la », « l' ».
+                Exemple : une assiette.
+                Pour les accents, utilisez le clavier en bas de l'écran. Vous avez 30 minutes.
+                Illustrations : Twemoji (CC BY 4.0).""");
+        e.setNiveau(Niveau.A1);
+        e.setDureeMinutes(30);
+        e.setTentativesMax(2);
+        e.setAfficherCorrection(true);
+        e.setToleranceAccents(true);
+
+        String consigne = " Écrivez le nom avec son article.";
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La table et la cuisine." + consigne)
+                .image(image("assiette"), "une assiette|une assiette et des couverts|des couverts")
+                .image(image("couverts"), "une fourchette et un couteau|des couverts|un couteau et une fourchette")
+                .image(image("cuillere"), "une cuillère|une cuiller")
+                .image(image("couteau"), "un couteau")
+                .image(image("bol"), "un bol")
+                .image(image("poele"), "une poêle")
+                .image(image("theiere"), "une théière")
+                .image(image("sel"), "le sel|du sel|une salière");
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les boissons." + consigne)
+                .image(image("verre-de-vin"), "un verre de vin|un verre|du vin")
+                .image(image("biere"), "une bière|un verre de bière|de la bière")
+                .image(image("cafe"), "un café|une tasse de café|une tasse")
+                .image(image("bouteille"), "une bouteille|une bouteille de champagne|du champagne");
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les plats." + consigne)
+                .image(image("salade"), "une salade")
+                .image(image("soupe"), "une soupe|un plat|une marmite|un ragoût")
+                .image(image("steak"), "un steak|de la viande|un morceau de viande|une viande")
+                .image(image("poulet"), "du poulet|une cuisse de poulet|un poulet")
+                .image(image("frites"), "des frites")
+                .image(image("pates"), "des pâtes|des spaghettis|des spaghetti")
+                .image(image("pizza"), "une pizza")
+                .image(image("hamburger"), "un hamburger|un burger");
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les desserts et le petit-déjeuner." + consigne)
+                .image(image("gateau"), "un gâteau|une part de gâteau")
+                .image(image("glace"), "une glace")
+                .image(image("croissant"), "un croissant");
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Au restaurant." + consigne)
+                .image(image("cuisinier"), "un cuisinier|une cuisinière|un chef|un chef cuisinier")
+                .image(image("addition"), "l'addition|une addition|un ticket|une facture|la note");
         return e;
     }
 
