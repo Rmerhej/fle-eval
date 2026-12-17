@@ -1,7 +1,8 @@
 # Fichier de production : à copier sur le serveur dans /opt/fle-eval/compose.yml
 # L'image est construite par GitHub Actions et publiée sur ghcr.io ; le serveur ne compile rien.
 services:
-  db:
+  # Nom unique : le réseau de Caddy contient déjà un service « db » (fle-presence)
+  evaluations-db:
     image: mysql:8.4
     restart: unless-stopped
     environment:
@@ -19,14 +20,17 @@ services:
       timeout: 5s
       retries: 10
 
-  app:
+  # Nom de service distinct de « app » : ce conteneur rejoint le réseau de Caddy (projet fle-presence),
+  # où le nom « app » désigne déjà l'application fle-presence.
+  evaluations:
     image: ghcr.io/rmerhej/fle-eval:${IMAGE_TAG:-latest}
+    container_name: fle-eval-app
     restart: unless-stopped
     depends_on:
-      db:
+      evaluations-db:
         condition: service_healthy
     environment:
-      DB_URL: jdbc:mysql://db:3306/evaluations?useUnicode=true&characterEncoding=utf8&serverTimezone=Europe/Paris
+      DB_URL: jdbc:mysql://evaluations-db:3306/evaluations?useUnicode=true&characterEncoding=utf8&serverTimezone=Europe/Paris
       DB_USER: evaluations
       DB_PASSWORD: ${DB_PASSWORD}
       ADMIN_IDENTIFIANT: ${ADMIN_IDENTIFIANT:-admin}
@@ -34,10 +38,19 @@ services:
       APP_DEMO: ${APP_DEMO:-false}
       TZ: Europe/Paris
     ports:
-      # Uniquement en local : le reverse proxy (Nginx/Caddy) publie le site en HTTPS
-      - "127.0.0.1:${APP_PORT:-8080}:8080"
+      # Uniquement en local (contrôle de santé du déploiement) ; Caddy publie le site en HTTPS
+      - "127.0.0.1:${APP_PORT:-8082}:8080"
     volumes:
       - media:/data/media
+    networks:
+      - default
+      - proxy
+
+networks:
+  # Réseau du Caddy existant ; Caddyfile : reverse_proxy fle-eval-app:8080
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-fle-presence_default}
 
 volumes:
   db-data:

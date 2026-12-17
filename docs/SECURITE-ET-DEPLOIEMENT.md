@@ -114,7 +114,7 @@ sudo -u deploy cp compose.prod.yml /opt/fle-eval/compose.yml
 sudo -u deploy cp deploy.sh /opt/fle-eval/deploy.sh && sudo chmod 750 /opt/fle-eval/deploy.sh
 sudo -u deploy cp .env.example /opt/fle-eval/.env && sudo chmod 600 /opt/fle-eval/.env
 sudo -u deploy nano /opt/fle-eval/.env     # mots de passe forts (openssl rand -base64 24), APP_DEMO=false,
-                                           # APP_PORT libre (ex. 8081 si 8080 est pris par lulu-app)
+                                           # APP_PORT=8082 (8081 est pris par plansecu)
 ```
 
 Clé de déploiement (générée **sur votre PC**, sans phrase de passe, servant uniquement au déploiement) :
@@ -157,11 +157,25 @@ Retour arrière manuel : `sudo -u deploy /opt/fle-eval/deploy.sh rollback`.
 
 Si le dépôt est privé, l'image ghcr.io l'est aussi : rien à changer, le jeton éphémère suffit.
 
-## 6. Mise en ligne à la place de lulu-app
+## 6. Mise en ligne derrière le Caddy existant
 
-Dépend de l'inventaire (Nginx ou Caddy, domaine, certificats). Principe : le proxy envoie le domaine
-vers `127.0.0.1:<APP_PORT>` de fle-eval. Lulu-app n'est arrêtée qu'après vérification que fle-eval
-répond, et seulement avec votre accord ; ses données sont sauvegardées avant.
+Le serveur a déjà un Caddy (projet `~/fle-presence`, ports 80/443, certificats automatiques). Le conteneur
+`fle-eval-app` rejoint son réseau `fle-presence_default` (voir `compose.prod.yml`), comme plansecu.
+
+1. Faire pointer le domaine choisi (ex. sous-domaine DuckDNS) vers `141.253.100.80`.
+2. Ajouter au Caddyfile de fle-presence (sauvegarder le fichier avant) :
+   ```
+   <domaine-fle-eval> {
+       encode zstd gzip
+       reverse_proxy fle-eval-app:8080
+   }
+   ```
+3. Recharger Caddy sans coupure : `docker exec fle-presence-caddy-1 caddy reload --config /etc/caddy/Caddyfile`
+   (vérifier le chemin avec `docker inspect fle-presence-caddy-1 --format '{{json .Mounts}}'`).
+4. Reporter la modification dans le dépôt fle-presence pour qu'un redéploiement ne l'efface pas.
+
+Les restes de lulu-app (dossier, volume `lulu_lulu-mysql-data`) ne sont supprimés qu'avec votre accord ;
+ses sauvegardes `~/lulu-sauvegardes` sont conservées.
 
 Sauvegardes fle-eval à programmer (cron de l'utilisateur deploy) :
 ```bash

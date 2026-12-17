@@ -33,10 +33,10 @@ fi
 
 ANCIENNE="$(cat "$CUR_FILE" 2>/dev/null || echo latest)"
 
-IMAGE_TAG="$TAG" docker compose pull app
+IMAGE_TAG="$TAG" docker compose pull evaluations
 IMAGE_TAG="$TAG" docker compose up -d --remove-orphans
 
-PORT="$(grep -E '^APP_PORT=' .env | cut -d= -f2 || true)"; PORT="${PORT:-8080}"
+PORT="$(grep -E '^APP_PORT=' .env | cut -d= -f2 || true)"; PORT="${PORT:-8082}"
 for i in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:$PORT/actuator/health" | grep -q '"UP"'; then
     echo "$ANCIENNE" > "$PREV_FILE"
@@ -49,6 +49,6 @@ for i in $(seq 1 30); do
 done
 
 echo "ÉCHEC : l'application ne répond pas, retour à $ANCIENNE"
-docker compose logs --tail=80 app || true
+docker compose logs --tail=80 evaluations || true
 IMAGE_TAG="$ANCIENNE" docker compose up -d
 exit 1
