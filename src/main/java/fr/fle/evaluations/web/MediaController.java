@@ -25,6 +25,10 @@ public class MediaController {
         if (!Files.isRegularFile(p)) throw new NonTrouveException();
         Resource r = new FileSystemResource(p);
         return ResponseEntity.ok()
+                .header("X-Content-Type-Options", "nosniff")
+                // Un SVG ouvert directement ne peut exécuter aucun script.
+                .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+                .header("Cache-Control", "private, max-age=86400")
                 .contentType(MediaTypeFactory.getMediaType(r).orElse(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM))
                 .body(r);
     }

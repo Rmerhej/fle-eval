@@ -19,6 +19,9 @@ public enum TypeExercice {
             "Énoncé : la question. Réponse attendue : réponses acceptées séparées par |. Ex. : sommes|nous sommes"),
     REMETTRE_EN_ORDRE("Remettre dans l'ordre",
             "Réponse attendue : la phrase correcte. Les mots seront présentés mélangés à l'apprenant."),
+    IMAGE_NOM("Image → écrire le nom",
+            "Image : la photo ou le dessin à nommer (png, jpg, webp, gif). Réponse attendue : réponses acceptées "
+                    + "séparées par |. Ex. : une pomme|la pomme. Énoncé (optionnel) : une indication."),
     ASSOCIATION("Association",
             "Énoncé : l'élément de gauche. Réponse attendue : l'élément de droite à associer. "
                     + "L'apprenant choisit parmi toutes les réponses de l'exercice."),

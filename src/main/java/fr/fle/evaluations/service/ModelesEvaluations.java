@@ -18,32 +18,95 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class ModelesEvaluations {
 
+    static final String TITRE_A1_BASES = "A1 – Les bases : être, avoir, genre, nombre, possessifs, négation";
+    static final String TITRE_A1_IMAGES = "A1 – Le vocabulaire en images : nommer les objets";
+
     private final EvaluationRepository evaluations;
+    private final StockageService stockage;
+
+    private record Modele(String titre, Supplier<Evaluation> fabrique) {}
 
     /** Code → libellé affiché dans le menu. */
     public Map<String, String> catalogue() {
         Map<String, String> m = new LinkedHashMap<>();
-        modeles().forEach((code, f) -> m.put(code, f.get().getTitre()));
+        modeles().forEach((code, modele) -> m.put(code, modele.titre()));
         return m;
     }
 
     @Transactional
     public Evaluation creer(String code) {
-        Supplier<Evaluation> f = modeles().get(code);
-        if (f == null) throw new IllegalArgumentException("Modèle inconnu : " + code);
-        return evaluations.save(f.get());
+        Modele modele = modeles().get(code);
+        if (modele == null) throw new IllegalArgumentException("Modèle inconnu : " + code);
+        return evaluations.save(modele.fabrique().get());
     }
 
-    private Map<String, Supplier<Evaluation>> modeles() {
-        Map<String, Supplier<Evaluation>> m = new LinkedHashMap<>();
-        m.put("a1-bases", ModelesEvaluations::a1Bases);
+    private Map<String, Modele> modeles() {
+        Map<String, Modele> m = new LinkedHashMap<>();
+        m.put("a1-bases", new Modele(TITRE_A1_BASES, ModelesEvaluations::a1Bases));
+        m.put("a1-images", new Modele(TITRE_A1_IMAGES, this::a1Images));
         return m;
+    }
+
+    /**
+     * A1 : vocabulaire du quotidien à partir d'images. Le nom est demandé avec son article (un, une, des)
+     * pour travailler aussi le genre et le nombre. Illustrations Twemoji (CC BY 4.0), copiées dans le stockage.
+     */
+    Evaluation a1Images() {
+        Evaluation e = new Evaluation();
+        e.setTitre(TITRE_A1_IMAGES);
+        e.setDescription("""
+                Regardez chaque image et écrivez le nom de l'objet avec « un », « une » ou « des ».
+                Exemple : une pomme.
+                Pour les accents, utilisez le clavier en bas de l'écran. Vous avez 30 minutes.
+                Illustrations : Twemoji (CC BY 4.0).""");
+        e.setNiveau(Niveau.A1);
+        e.setDureeMinutes(30);
+        e.setTentativesMax(2);
+        e.setAfficherCorrection(true);
+        e.setToleranceAccents(true);
+
+        String consigne = " Écrivez le nom avec « un », « une » ou « des ».";
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La nourriture." + consigne)
+                .image(image("pomme"), "une pomme")
+                .image(image("banane"), "une banane")
+                .image(image("baguette"), "une baguette|un pain")
+                .image(image("fromage"), "un fromage|du fromage")
+                .image(image("oeuf"), "un œuf|un oeuf")
+                .image(image("carotte"), "une carotte");
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La maison et les objets." + consigne)
+                .image(image("maison"), "une maison")
+                .image(image("chaise"), "une chaise")
+                .image(image("lit"), "un lit")
+                .image(image("cle"), "une clé|une clef")
+                .image(image("livre"), "un livre")
+                .image(image("telephone"), "un téléphone|un portable|un smartphone|un téléphone portable");
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les animaux et la rue." + consigne)
+                .image(image("chat"), "un chat")
+                .image(image("chien"), "un chien")
+                .image(image("poisson"), "un poisson")
+                .image(image("voiture"), "une voiture")
+                .image(image("velo"), "un vélo|une bicyclette")
+                .image(image("arbre"), "un arbre");
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les affaires personnelles." + consigne)
+                .image(image("parapluie"), "un parapluie")
+                .image(image("lunettes"), "des lunettes|une paire de lunettes")
+                .image(image("chaussures"), "des chaussures|des baskets|une paire de chaussures");
+        return e;
+    }
+
+    private String image(String nom) {
+        try (var in = getClass().getResourceAsStream("/modeles/images/" + nom + ".svg")) {
+            if (in == null) throw new IllegalStateException("Image manquante : " + nom);
+            return stockage.enregistrer(in.readAllBytes(), "svg");
+        } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+        }
     }
 
     /** A1 : être et avoir, phrase simple, genre, nombre, adjectifs possessifs, négation simple. */
     static Evaluation a1Bases() {
         Evaluation e = new Evaluation();
-        e.setTitre("A1 – Les bases : être, avoir, genre, nombre, possessifs, négation");
+        e.setTitre(TITRE_A1_BASES);
         e.setDescription("""
                 Cette évaluation vérifie les bases du français, niveau A1.
                 Lisez bien chaque consigne. Pour les accents, utilisez le clavier en bas de l'écran.
@@ -159,6 +222,12 @@ public class ModelesEvaluations {
         Ex item(String enonce, double points) { return ajouter(enonce, null, null, points); }
         Ex qcm(String enonce, String options) { return ajouter(enonce, options, null, 1); }
         Ex reponse(String enonce, String reponse, double points) { return ajouter(enonce, null, reponse, points); }
+
+        Ex image(String image, String reponses) {
+            ajouter(null, null, reponses, 1);
+            ex.getItems().getLast().setImage(image);
+            return this;
+        }
 
         private Ex ajouter(String enonce, String options, String reponse, double points) {
             Item i = new Item();

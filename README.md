@@ -33,6 +33,7 @@ Tentative   (apprenant, évaluation, début, fin, score, score max, hors délai,
 | Réponse courte | `sommes\|nous sommes` | réponses acceptées |
 | Remettre dans l'ordre | la phrase correcte (mélangée à l'affichage) | phrase exacte |
 | Association | gauche → droite | par paire |
+| Image → écrire le nom | une image (png, jpg, webp, gif) + `une pomme\|la pomme` | réponses acceptées |
 | Production écrite libre | le sujet | **manuelle** par le formateur (note + commentaire) |
 
 Normalisation commune : majuscules, espaces, apostrophes typographiques (’ → '), ponctuation finale ignorées.
@@ -88,3 +89,6 @@ Données persistantes : volumes Docker `db-data` (MySQL) et `media` (audios). Sa
 - Attestation / bulletin PDF par apprenant, suivi de progression dans le temps.
 - Comptes partagés avec FFB (authentification unique) si les mêmes apprenants utilisent les deux applications.
 - Mode « entraînement » (correction immédiate question par question, sans note enregistrée).
+
+## Crédits
+Illustrations du modèle « A1 – Le vocabulaire en images » : [Twemoji](https://github.com/jdecked/twemoji), CC BY 4.0 (voir `src/main/resources/modeles/images/LICENCE.txt`).

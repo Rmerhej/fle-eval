@@ -30,6 +30,27 @@ class ModelesEvaluationsTest {
     }
 
     @Test
+    void a1Images_imagesCopieesEtReponsesAvecArticle(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
+        StockageService stockage = new StockageService(dossier.toString());
+        Evaluation e = new ModelesEvaluations(null, stockage).a1Images();
+        assertThat(e.getExercices()).allMatch(x -> x.getType() == TypeExercice.IMAGE_NOM);
+        List<Item> items = e.getExercices().stream().flatMap(x -> x.getItems().stream()).toList();
+        assertThat(items).hasSize(21).allSatisfy(i -> {
+            assertThat(i.getImage()).endsWith(".svg");
+            assertThat(java.nio.file.Files.size(stockage.chemin(i.getImage()))).isPositive();
+        });
+        for (Exercice ex : e.getExercices())
+            for (Item i : ex.getItems())
+                assertThat(correction.corriger(i, ex.getType(), bonnesReponses(ex.getType(), i), false).points()).isEqualTo(1);
+
+        Exercice nourriture = e.getExercices().getFirst();
+        Item oeuf = nourriture.getItems().get(4);
+        assertThat(correction.corriger(oeuf, TypeExercice.IMAGE_NOM, List.of("Un oeuf"), true).points()).isEqualTo(1);
+        Item pomme = nourriture.getItems().getFirst();
+        assertThat(correction.corriger(pomme, TypeExercice.IMAGE_NOM, List.of("un pomme"), true).points()).isZero();
+    }
+
+    @Test
     void a1_erreursTypiquesSanctionnees() {
         Evaluation e = ModelesEvaluations.a1Bases();
         Exercice etreAvoir = e.getExercices().getFirst();
@@ -51,7 +72,7 @@ class ModelesEvaluationsTest {
                 for (int k = 0; k < lignes.size(); k++) if (lignes.get(k).startsWith("*")) l.add(String.valueOf(k));
                 yield l;
             }
-            default -> List.of(i.getReponseAttendue());
+            default -> List.of(Texte.alternatives(i.getReponseAttendue()).getFirst());
         };
     }
 }

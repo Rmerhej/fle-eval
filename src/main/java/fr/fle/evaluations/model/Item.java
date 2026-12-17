@@ -33,6 +33,9 @@ public class Item {
     /** Audio propre à l'item (dictée phrase par phrase). */
     private String audio;
 
+    /** Image de l'item (exercice « image → écrire le nom »). */
+    private String image;
+
     private double points = 1;
 
     /** Options affichées à l'apprenant (sans les marqueurs *). */

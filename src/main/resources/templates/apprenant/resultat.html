@@ -45,6 +45,7 @@
                  th:classappend="${r.enAttente} ? 'border-warning' : (${r.juste} ? 'border-success' : (${r.partiel} ? 'border-warning' : 'border-danger'))">
                 <div class="card-body py-2">
                     <div class="d-flex justify-content-between gap-3">
+                        <img th:if="${r.item.image}" th:src="@{/media/{n}(n=${r.item.image})}" alt="" class="rounded" style="height: 64px">
                         <div class="flex-grow-1">
                             <div class="small text-muted" th:if="${r.item.enonce}" th:text="${@vue.enonceSansReponses(r.item.enonce)}"></div>
                             <div><span class="small text-muted">Votre réponse : </span>
