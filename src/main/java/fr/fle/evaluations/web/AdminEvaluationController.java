@@ -4,6 +4,7 @@ import fr.fle.evaluations.model.*;
 import fr.fle.evaluations.repository.EvaluationRepository;
 import fr.fle.evaluations.repository.TentativeRepository;
 import fr.fle.evaluations.repository.UtilisateurRepository;
+import fr.fle.evaluations.service.ModelesEvaluations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -24,6 +25,7 @@ public class AdminEvaluationController {
     private final EvaluationRepository evaluations;
     private final TentativeRepository tentatives;
     private final UtilisateurRepository utilisateurs;
+    private final ModelesEvaluations modeles;
 
     @GetMapping
     public String tableauDeBord(Model model) {
@@ -33,8 +35,21 @@ public class AdminEvaluationController {
         model.addAttribute("evaluations", liste);
         model.addAttribute("nbTentatives", nbTentatives);
         model.addAttribute("aCorriger", tentatives.findEnAttente());
+        model.addAttribute("modeles", modeles.catalogue());
         model.addAttribute("nbApprenants", utilisateurs.findByRoleOrderByNomAscPrenomAsc(Role.APPRENANT).size());
         return "admin/tableau-de-bord";
+    }
+
+    /** Ajoute une évaluation prête à l'emploi, en brouillon. */
+    @PostMapping("/modeles/{code}")
+    public String depuisModele(@PathVariable String code, RedirectAttributes ra) {
+        try {
+            Evaluation e = modeles.creer(code);
+            ra.addFlashAttribute("succes", "Évaluation ajoutée en brouillon : relisez-la (bouton Aperçu), puis publiez-la.");
+            return "redirect:/admin/evaluations/" + e.getId();
+        } catch (IllegalArgumentException ex) {
+            throw new NonTrouveException();
+        }
     }
 
     @GetMapping("/evaluations/nouvelle")
