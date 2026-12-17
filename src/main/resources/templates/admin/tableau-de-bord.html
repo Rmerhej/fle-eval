@@ -7,7 +7,17 @@
     <div th:replace="~{fragments/layout :: alertes}"></div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Évaluations</h1>
-        <a class="btn btn-primary" th:href="@{/admin/evaluations/nouvelle}">+ Nouvelle évaluation</a>
+        <div class="d-flex gap-2">
+            <div class="dropdown" th:unless="${modeles.isEmpty()}">
+                <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">Évaluations prêtes à l'emploi</button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <form th:each="m : ${modeles}" th:action="@{/admin/modeles/{c}(c=${m.key})}" method="post">
+                        <button class="dropdown-item" th:text="${m.value}"></button>
+                    </form>
+                </div>
+            </div>
+            <a class="btn btn-primary" th:href="@{/admin/evaluations/nouvelle}">+ Nouvelle évaluation</a>
+        </div>
     </div>
 
     <div th:if="${!aCorriger.isEmpty()}" class="alert alert-warning">
