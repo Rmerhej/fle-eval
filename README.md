@@ -66,6 +66,10 @@ Sans Docker : MySQL local, puis `mvn spring-boot:run` (variables `DB_URL`, `DB_U
 Tests : `mvn test` (H2 en mémoire).
 
 ## Déploiement sur le serveur Ubuntu
+Déploiement automatique (GitHub Actions → ghcr.io → serveur) et sécurisation du dépôt :
+voir [docs/SECURITE-ET-DEPLOIEMENT.md](docs/SECURITE-ET-DEPLOIEMENT.md).
+
+Déploiement manuel (sans CI) :
 ```bash
 git clone <dépôt> evaluations && cd evaluations
 cp .env.example .env && nano .env     # mots de passe forts, APP_DEMO=false
