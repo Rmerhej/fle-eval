@@ -117,6 +117,8 @@ public class AdminExerciceController {
                                   @RequestParam(defaultValue = "0") int ordre,
                                   @RequestParam(required = false) MultipartFile fichierAudio,
                                   @RequestParam(defaultValue = "false") boolean retirerAudio,
+                                  @RequestParam(required = false) MultipartFile fichierImage,
+                                  @RequestParam(defaultValue = "false") boolean retirerImage,
                                   RedirectAttributes ra) throws IOException {
         Exercice ex = trouver(id);
         Item item;
@@ -136,11 +138,14 @@ public class AdminExerciceController {
             String audio = stockage.enregistrerAudio(fichierAudio);
             if (audio != null) item.setAudio(audio);
             else if (retirerAudio) item.setAudio(null);
+            String image = stockage.enregistrerImage(fichierImage);
+            if (image != null) item.setImage(image);
+            else if (retirerImage) item.setImage(null);
         } catch (IllegalArgumentException err) {
             ra.addFlashAttribute("erreur", err.getMessage());
         }
         String probleme = verifier(ex.getType(), item);
-        if (probleme != null) ra.addFlashAttribute("erreur", probleme);
+        if (probleme != null && !ra.getFlashAttributes().containsKey("erreur")) ra.addFlashAttribute("erreur", probleme);
         else ra.addFlashAttribute("succes", "Question enregistrée.");
         items.save(item);
         return "redirect:/admin/exercices/" + id + "#item-" + item.getId();
@@ -173,6 +178,8 @@ public class AdminExerciceController {
                     ? "Attention : la réponse attendue doit être « vrai » ou « faux »." : null;
             case DICTEE -> i.getReponseAttendue() == null ? "Attention : saisissez la transcription attendue." : null;
             case PRODUCTION_LIBRE -> null;
+            case IMAGE_NOM -> i.getImage() == null ? "Attention : ajoutez une image."
+                    : i.getReponseAttendue() == null ? "Attention : saisissez le nom attendu." : null;
             default -> i.getReponseAttendue() == null ? "Attention : saisissez la réponse attendue." : null;
         };
     }

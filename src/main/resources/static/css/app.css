@@ -7,3 +7,4 @@ body.passage { padding-bottom: 5rem; }
 .mot.utilise { opacity: .35; }
 #chrono.urgent { background: #dc3545 !important; }
 @media print { nav, .clavier, form button { display: none !important; } }
+.image-nom { max-height: 180px; background: #f8f9fa; padding: .5rem; }

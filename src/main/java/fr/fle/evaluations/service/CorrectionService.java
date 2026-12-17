@@ -42,7 +42,7 @@ public class CorrectionService {
                 yield new Resultat(juste ? max : 0, max, premiere,
                         juste ? "Bonne réponse." : "Réponse attendue : " + attendu, false);
             }
-            case REPONSE_COURTE, ASSOCIATION -> {
+            case REPONSE_COURTE, ASSOCIATION, IMAGE_NOM -> {
                 List<String> alt = Texte.alternatives(item.getReponseAttendue());
                 double c = comparer(alt, premiere, toleranceAccents);
                 yield new Resultat(c * max, max, premiere, messageSimple(c, alt), false);

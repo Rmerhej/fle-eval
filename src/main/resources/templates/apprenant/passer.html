@@ -83,6 +83,18 @@
                         <input class="form-control fs-5" type="text" th:name="${n}" th:id="${n}">
                     </div>
 
+                    <!-- Image : écrire le nom -->
+                    <div th:if="${t == 'IMAGE_NOM'}" class="row align-items-center g-3">
+                        <div class="col-sm-4 text-center">
+                            <img th:if="${item.image}" th:src="@{/media/{n}(n=${item.image})}" class="img-fluid rounded image-nom"
+                                 th:alt="'Image ' + ${si.count}">
+                        </div>
+                        <div class="col-sm-8">
+                            <label class="form-label fs-5" th:for="${n}" th:text="${si.count} + '. ' + (${item.enonce} ?: 'Qu\'est-ce que c\'est ?')"></label>
+                            <input class="form-control fs-5" type="text" th:name="${n}" th:id="${n}">
+                        </div>
+                    </div>
+
                     <!-- Remettre dans l'ordre -->
                     <div th:if="${t == 'REMETTRE_EN_ORDRE'}" class="ordre">
                         <p th:if="${item.enonce}" th:text="${item.enonce}"></p>

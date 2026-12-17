@@ -156,6 +156,7 @@ public class AdminEvaluationController {
                 ni.setOptions(it.getOptions());
                 ni.setReponseAttendue(it.getReponseAttendue());
                 ni.setAudio(it.getAudio());
+                ni.setImage(it.getImage());
                 ni.setPoints(it.getPoints());
                 nx.getItems().add(ni);
             }
