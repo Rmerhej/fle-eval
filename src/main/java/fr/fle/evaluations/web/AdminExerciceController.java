@@ -57,6 +57,7 @@ public class AdminExerciceController {
                               @RequestParam(required = false) Long evaluationId,
                               @RequestParam TypeExercice type,
                               @RequestParam(required = false) Competence competence,
+                              @RequestParam(required = false) String notion,
                               @RequestParam String consigne,
                               @RequestParam(required = false) String support,
                               @RequestParam(defaultValue = "0") int ordre,
@@ -75,6 +76,7 @@ public class AdminExerciceController {
         }
         ex.setType(type);
         ex.setCompetence(competence);
+        ex.setNotion(notion == null || notion.isBlank() ? null : notion.trim());
         ex.setConsigne(consigne.trim());
         ex.setSupport(support == null || support.isBlank() ? null : support);
         ex.setOrdre(ordre);

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon bilan')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5" style="max-width: 900px">
+    <h1 class="h3 mb-1">Mon bilan</h1>
+    <p class="text-muted">Ce que je sais déjà, et ce que je dois revoir. Les rappels et les explications m'aident à réviser.</p>
+    <div th:replace="~{fragments/bilan :: bilan(${bilan}, true)}"></div>
+    <div class="text-center mt-4"><a class="btn btn-primary" th:href="@{/apprenant}">Retour à mes évaluations</a></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
