@@ -157,7 +157,6 @@ public class ModelesEvaluations {
         e.setNiveau(Niveau.A1);
         e.setDureeMinutes(45);
         e.setTentativesMax(3);
-        e.setEntrainementAutorise(true);
         e.setAfficherCorrection(true);
         e.setToleranceAccents(true);
         return e;
