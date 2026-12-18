@@ -15,7 +15,6 @@
                 <span th:text="${@vue.note(evaluation.pointsMax)} + ' points'"></span> ·
                 <span th:text="${evaluation.tentativesMax} + ' passage(s) autorisé(s)'"></span>
                 <span th:if="${evaluation.groupe}" th:text="' · groupe ' + ${evaluation.groupe}"></span>
-                <span th:if="${evaluation.entrainementAutorise}" class="badge text-bg-info">entraînement</span>
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">

@@ -75,7 +75,6 @@ public class AdminEvaluationController {
                               @RequestParam(defaultValue = "1") int tentativesMax,
                               @RequestParam(defaultValue = "false") boolean afficherCorrection,
                               @RequestParam(defaultValue = "false") boolean toleranceAccents,
-                              @RequestParam(defaultValue = "false") boolean entrainementAutorise,
                               @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime ouverture,
                               @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime fermeture,
                               @RequestParam(required = false) String groupe,
@@ -88,7 +87,6 @@ public class AdminEvaluationController {
         e.setTentativesMax(Math.max(1, tentativesMax));
         e.setAfficherCorrection(afficherCorrection);
         e.setToleranceAccents(toleranceAccents);
-        e.setEntrainementAutorise(entrainementAutorise);
         e.setOuverture(ouverture);
         e.setFermeture(fermeture);
         e.setGroupe(groupe == null || groupe.isBlank() ? null : groupe.trim());
@@ -139,7 +137,6 @@ public class AdminEvaluationController {
         copie.setTentativesMax(src.getTentativesMax());
         copie.setAfficherCorrection(src.isAfficherCorrection());
         copie.setToleranceAccents(src.isToleranceAccents());
-        copie.setEntrainementAutorise(src.isEntrainementAutorise());
         copie.setGroupe(src.getGroupe());
         for (Exercice ex : src.getExercices()) {
             Exercice nx = new Exercice();

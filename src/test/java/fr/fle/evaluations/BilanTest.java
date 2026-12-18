@@ -29,7 +29,6 @@ class BilanTest {
     void bilanParNotion_etDerniereCopie() {
         Evaluation e = modeles.creer("magasin");
         e.setPubliee(true);
-        assertThat(e.isEntrainementAutorise()).isTrue();
         Utilisateur u = utilisateurs.findByIdentifiant("apprenant").orElseThrow();
         u.setGroupe(null);
 
