@@ -33,6 +33,20 @@ public class Vue {
         return mots;
     }
 
+    /**
+     * Ordre d'affichage des options d'un QCM : mélangé pour chaque copie (graine = n° de tentative),
+     * stable au rechargement. Renvoie les indices d'origine, qui restent la valeur envoyée.
+     */
+    public List<Integer> ordreOptions(Item item, Long graine) {
+        int n = item.getOptionsAffichees().size();
+        List<Integer> ordre = new ArrayList<>();
+        for (int i = 0; i < n; i++) ordre.add(i);
+        long id = item.getId() == null ? 0 : item.getId();
+        long g = graine == null ? 0 : graine;
+        Collections.shuffle(ordre, new Random(id * 1_000_003L + g * 7_919L + 13));
+        return ordre;
+    }
+
     /** Toutes les réponses de droite d'un exercice d'association, triées alphabétiquement. */
     public List<String> choixAssociation(Exercice ex) {
         return ex.getItems().stream().map(Item::getReponseAttendue).filter(Objects::nonNull)
