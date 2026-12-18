@@ -32,9 +32,14 @@ class BilanTest {
         Utilisateur u = utilisateurs.findByIdentifiant("apprenant").orElseThrow();
         u.setGroupe(null);
 
+        // L'entraînement (qui montre les réponses) n'est ouvert qu'après une copie notée.
+        assertThat(service.entrainementDebloque(e, u)).isFalse();
+
         // 1re copie : tout juste sauf les partitifs (tous faux).
         Tentative t1 = service.demarrer(e, u);
+        assertThat(service.entrainementDebloque(e, u)).isFalse();
         service.soumettre(t1, reponses(e, "Les articles partitifs"));
+        assertThat(service.entrainementDebloque(e, u)).isTrue();
         BilanService.Bilan b = bilans.bilan(u);
         BilanService.Notion partitifs = b.notions().getFirst();
         assertThat(partitifs.nom()).isEqualTo("Les articles partitifs");
