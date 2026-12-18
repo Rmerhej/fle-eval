@@ -21,6 +21,8 @@ public class ModelesEvaluations {
     static final String TITRE_A1_BASES = "A1 – Les bases : être, avoir, genre, nombre, possessifs, négation";
     static final String TITRE_A1_IMAGES = "A1 – Le vocabulaire en images : nommer les objets";
     static final String TITRE_RESTAURATION = "Restauration – Le vocabulaire du restaurant en images";
+    static final String TITRE_MAGASIN = "Au magasin – Faire ses courses (A1)";
+    static final String TITRE_TRANSPORTS = "Les transports – Se déplacer en ville (A1)";
 
     private final EvaluationRepository evaluations;
     private final StockageService stockage;
@@ -46,6 +48,8 @@ public class ModelesEvaluations {
         m.put("a1-bases", new Modele(TITRE_A1_BASES, ModelesEvaluations::a1Bases));
         m.put("a1-images", new Modele(TITRE_A1_IMAGES, this::a1Images));
         m.put("restauration", new Modele(TITRE_RESTAURATION, this::restauration));
+        m.put("magasin", new Modele(TITRE_MAGASIN, this::magasin));
+        m.put("transports", new Modele(TITRE_TRANSPORTS, this::transports));
         return m;
     }
 
@@ -142,6 +146,235 @@ public class ModelesEvaluations {
         new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Au restaurant." + consigne)
                 .image(image("cuisinier"), "un cuisinier|une cuisinière|un chef|un chef cuisinier")
                 .image(image("addition"), "l'addition|une addition|un ticket|une facture|la note");
+        return e;
+    }
+
+    /** Évaluation pour apprendre : chaque question a une explication, chaque exercice un rappel. */
+    private Evaluation evaluationApprentissage(String titre, String description) {
+        Evaluation e = new Evaluation();
+        e.setTitre(titre);
+        e.setDescription(description);
+        e.setNiveau(Niveau.A1);
+        e.setDureeMinutes(45);
+        e.setTentativesMax(3);
+        e.setAfficherCorrection(true);
+        e.setToleranceAccents(true);
+        return e;
+    }
+
+    /** Les courses : vocabulaire, rayons, articles partitifs, quantités, prix, phrases utiles. */
+    Evaluation magasin() {
+        Evaluation e = evaluationApprentissage(TITRE_MAGASIN, """
+                Une évaluation pour apprendre : lisez les encadrés « À retenir » avant de répondre.
+                Après l'envoi, chaque réponse est corrigée et expliquée (💡). Vous pouvez la refaire 3 fois.
+                Durée : 45 minutes. Illustrations : Twemoji (CC BY 4.0).""");
+
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE,
+                "Les objets des courses. Écrivez le nom avec « un », « une » ou « des ».")
+                .image(image("caddie"), "un caddie|un chariot|un caddy")
+                .expl("On dit « un caddie » ou « un chariot ». On le prend à l'entrée du supermarché.")
+                .image(image("panier"), "un panier")
+                .expl("Un panier se porte à la main : pratique pour quelques produits.")
+                .image(image("porte-monnaie"), "un porte-monnaie|un portefeuille")
+                .expl("Le porte-monnaie contient les pièces ; le portefeuille, les billets et les cartes.")
+                .image(image("carte-bancaire"), "une carte bancaire|une carte bleue|une carte de crédit|une carte")
+                .expl("On paie « par carte » : « Je peux payer par carte ? »")
+                .image(image("billets"), "des billets|un billet|de l'argent")
+                .expl("On paie « en espèces » (avec des billets et des pièces).")
+                .image(image("addition"), "un ticket de caisse|un ticket|un reçu")
+                .expl("Le ticket de caisse prouve l'achat : gardez-le pour échanger un produit.")
+                .image(image("sacs"), "des sacs|un sac|des sacs de courses")
+                .expl("En France, les sacs en plastique sont interdits en caisse : apportez votre sac.")
+                .image(image("etiquette"), "une étiquette|un prix|le prix")
+                .expl("L'étiquette indique le prix : « Ça coûte combien ? »");
+
+        new Ex(e, TypeExercice.ASSOCIATION, Competence.VOCABULAIRE, "Les rayons. Où trouve-t-on ces produits ?")
+                .retenir("""
+                        À retenir : les rayons et les commerces
+                        • la boulangerie : le pain, les croissants
+                        • la boucherie : la viande
+                        • la poissonnerie : le poisson
+                        • la crèmerie (ou les produits laitiers) : le lait, le fromage, les yaourts
+                        • les fruits et légumes : les pommes, les tomates
+                        • les vêtements : les pantalons, les t-shirts""")
+                .reponse("le pain", "la boulangerie", 1).expl("Le boulanger fait le pain à la boulangerie.")
+                .reponse("un steak", "la boucherie", 1).expl("Le boucher vend la viande à la boucherie.")
+                .reponse("le saumon", "la poissonnerie", 1).expl("Le saumon est un poisson : on l'achète à la poissonnerie.")
+                .reponse("le lait", "la crèmerie", 1).expl("Le lait, le beurre, le fromage : ce sont des produits laitiers (crèmerie).")
+                .reponse("les tomates", "les fruits et légumes", 1).expl("La tomate est un fruit… mais on la trouve au rayon fruits et légumes !")
+                .reponse("un pantalon", "les vêtements", 1).expl("Un pantalon, une robe, un t-shirt : ce sont des vêtements.");
+
+        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Les articles partitifs. Complétez avec du, de la, de l', des ou de / d'.")
+                .retenir("""
+                        À retenir : pour une quantité qu'on ne compte pas
+                        • du + nom masculin : du pain, du fromage
+                        • de la + nom féminin : de la viande, de la confiture
+                        • de l' + voyelle ou h : de l'eau, de l'huile
+                        • des + pluriel : des tomates, des œufs
+                        • Après une négation : de / d' → Je ne veux pas de pain. Il n'y a pas d'eau.""")
+                .item("Je voudrais [du] pain, s'il vous plaît.", 1).expl("« pain » est masculin : du pain.")
+                .item("Elle achète [de la] viande pour ce soir.", 1).expl("« viande » est féminin : de la viande.")
+                .item("Nous prenons [de l']eau minérale.", 1).expl("« eau » commence par une voyelle : de l'eau.")
+                .item("Tu achètes [des] tomates ?", 1).expl("« tomates » est au pluriel : des tomates.")
+                .item("Non merci, je ne prends pas [de] sucre.", 1).expl("Après une négation (ne… pas), du / de la / des deviennent « de ».")
+                .item("Désolé, il n'y a plus [d']œufs.", 1).expl("Négation + voyelle : « d' » → il n'y a plus d'œufs.");
+
+        new Ex(e, TypeExercice.QCM, Competence.VOCABULAIRE, "Les quantités. Choisissez le bon mot.")
+                .retenir("""
+                        À retenir : une quantité + de
+                        un kilo de pommes · un litre de lait · une bouteille d'eau
+                        un paquet de biscuits · une tranche de jambon · une boîte de thon
+                        Après une quantité, on dit toujours « de » (pas du, de la, des).""")
+                .qcm("Je voudrais un ___ de pommes.", "* kilo\nlitre\npaquet").expl("Les fruits et légumes se pèsent : un kilo, 500 grammes.")
+                .qcm("Une ___ d'eau, s'il vous plaît.", "* bouteille\ntranche\nkilo").expl("L'eau est dans une bouteille : une bouteille d'eau.")
+                .qcm("Un ___ de lait.", "* litre\nkilo\nmorceau").expl("Les liquides se mesurent en litres.")
+                .qcm("Un ___ de biscuits.", "* paquet\nlitre\ntranche").expl("Les biscuits sont vendus en paquet.")
+                .qcm("Quatre ___ de jambon.", "* tranches\nbouteilles\nlitres").expl("Le jambon se coupe en tranches.")
+                .qcm("Un kilo ___ tomates.", "* de\ndes\ndu").expl("Après une quantité : « de » → un kilo de tomates.");
+
+        new Ex(e, TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
+                "Lisez le dialogue à l'épicerie. Puis répondez : vrai ou faux ?")
+                .retenir("""
+                        — Bonjour monsieur ! Je voudrais un kilo de tomates, s'il vous plaît.
+                        — Voilà. Et avec ceci ?
+                        — Deux baguettes et une bouteille de lait.
+                        — Désolé, il n'y a plus de lait aujourd'hui.
+                        — Ce n'est pas grave. Ça fait combien ?
+                        — Ça fait 5 euros 40.
+                        — Je peux payer par carte ?
+                        — Oui, bien sûr. Bonne journée !""")
+                .reponse("La cliente achète des tomates.", "vrai", 1).expl("« Je voudrais un kilo de tomates. »")
+                .reponse("Elle achète trois baguettes.", "faux", 1).expl("Elle achète deux baguettes.")
+                .reponse("Il y a du lait dans le magasin.", "faux", 1).expl("« Il n'y a plus de lait » = il n'y a pas de lait maintenant.")
+                .reponse("Elle paie 5,40 €.", "vrai", 1).expl("« Ça fait 5 euros 40 » = 5,40 €.")
+                .reponse("Elle paie en espèces.", "faux", 1).expl("Elle paie par carte. « En espèces » = avec des billets et des pièces.");
+
+        new Ex(e, TypeExercice.QCM, Competence.COMPREHENSION_ORALE, "Les phrases utiles. Que dites-vous ?")
+                .qcm("Vous voulez connaître le prix :", "* C'est combien ?\nOù est-ce ?\nQuelle heure est-il ?")
+                .expl("On dit aussi : « Ça coûte combien ? » ou « Ça fait combien ? »")
+                .qcm("Vous commandez poliment :", "* Je voudrais un kilo de pommes.\nDonne-moi des pommes.\nPommes !")
+                .expl("« Je voudrais » (conditionnel) est la forme polie pour demander.")
+                .qcm("Le vendeur dit « Et avec ceci ? ». Il demande :", "* si vous voulez autre chose\nle prix\nvotre nom")
+                .expl("« Et avec ceci ? » = « Vous voulez autre chose ? » Réponse : « C'est tout, merci. »")
+                .qcm("Vous voulez payer avec votre carte :", "* Je peux payer par carte ?\nJe peux payer à carte ?\nJe peux payer de carte ?")
+                .expl("On dit « payer par carte » et « payer en espèces ».")
+                .qcm("Vous cherchez le lait :", "* Excusez-moi, où est le rayon des produits laitiers ?\nC'est combien, le lait ?\nJe voudrais payer.")
+                .expl("Pour demander où est un produit : « Excusez-moi, où est… ? »");
+
+        new Ex(e, TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE, "Remettez les mots dans l'ordre.")
+                .reponse(null, "Je voudrais un kilo de pommes.", 1).expl("Sujet + verbe + quantité + de + produit.")
+                .reponse(null, "Où est le rayon des fruits ?", 1).expl("Question avec « où » : Où + est + le lieu ?")
+                .reponse(null, "Je peux payer par carte ?", 1).expl("À l'oral, une question peut garder l'ordre de la phrase normale avec « ? ».");
+
+        new Ex(e, TypeExercice.REPONSE_COURTE, Competence.COMPREHENSION_ECRITE,
+                "Les prix. Écrivez le prix en chiffres (exemple : deux euros cinquante → 2,50 €).")
+                .retenir("""
+                        À retenir : en France, on écrit une virgule dans les prix.
+                        2,50 € se dit « deux euros cinquante ».
+                        70 = soixante-dix · 80 = quatre-vingts · 90 = quatre-vingt-dix""")
+                .reponse("cinq euros cinquante", "5,50 €|5,50|5,50€|5.50|5.50 €", 1).expl("cinq = 5, cinquante = 50 → 5,50 €")
+                .reponse("douze euros", "12 €|12|12€|12,00 €|12,00", 1).expl("douze = 12 → 12 €")
+                .reponse("trois euros quatre-vingt-dix", "3,90 €|3,90|3,90€|3.90|3.90 €", 1).expl("quatre-vingt-dix = 90 → 3,90 €")
+                .reponse("un euro soixante-quinze", "1,75 €|1,75|1,75€|1.75|1.75 €", 1).expl("soixante-quinze = 60 + 15 = 75 → 1,75 €");
+        return e;
+    }
+
+    /** Les transports : vocabulaire, en / à, prendre et aller, au / à la, horaires, situations. */
+    Evaluation transports() {
+        Evaluation e = evaluationApprentissage(TITRE_TRANSPORTS, """
+                Une évaluation pour apprendre : lisez les encadrés « À retenir » avant de répondre.
+                Après l'envoi, chaque réponse est corrigée et expliquée (💡). Vous pouvez la refaire 3 fois.
+                Durée : 45 minutes. Illustrations : Twemoji (CC BY 4.0).""");
+
+        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE,
+                "Les moyens de transport. Écrivez le nom avec « un », « une » ou « le », « la ».")
+                .image(image("bus"), "un bus|un autobus|le bus").expl("On dit « le bus » ou « l'autobus ». On l'attend à l'arrêt de bus.")
+                .image(image("metro"), "un métro|le métro").expl("On prend le métro à la station de métro.")
+                .image(image("train"), "un train|le train|un tgv").expl("On prend le train à la gare. Le TGV est un train très rapide.")
+                .image(image("tramway"), "un tramway|un tram|le tram|le tramway").expl("On dit souvent « le tram ».")
+                .image(image("taxi"), "un taxi|le taxi").expl("On appelle un taxi ou on le prend à la station de taxis.")
+                .image(image("avion"), "un avion|l'avion").expl("On prend l'avion à l'aéroport.")
+                .image(image("bateau"), "un bateau|le bateau").expl("Un grand bateau pour les passagers s'appelle aussi un ferry.")
+                .image(image("moto"), "une moto|la moto").expl("Attention : « moto » est féminin → une moto.")
+                .image(image("velo"), "un vélo|le vélo|une bicyclette").expl("Dans beaucoup de villes, on peut louer un vélo.")
+                .image(image("trottinette"), "une trottinette|la trottinette").expl("La trottinette électrique est très utilisée en ville.")
+                .image(image("ticket"), "un ticket|un billet|le ticket|le billet").expl("Ticket de bus ou de métro ; billet de train ou d'avion.")
+                .image(image("feu"), "un feu|un feu rouge|un feu tricolore|le feu").expl("Rouge : on s'arrête. Vert : on passe. Orange : attention !")
+                .image(image("valise"), "une valise|la valise").expl("On met ses vêtements dans une valise pour voyager.");
+
+        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "En ou à ? Complétez.")
+                .retenir("""
+                        À retenir
+                        • EN : on entre dans le véhicule → en bus, en métro, en train, en voiture, en avion, en taxi
+                        • À : on est sur le véhicule ou on marche → à pied, à vélo, à moto, à trottinette, à cheval""")
+                .item("Je vais au travail [en] bus.", 1).expl("On entre dans le bus : en bus.")
+                .item("Elle va à l'école [à] pied.", 1).expl("Toujours « à pied ».")
+                .item("Nous partons en vacances [en] avion.", 1).expl("On entre dans l'avion : en avion.")
+                .item("Il vient au cours [à] vélo.", 1).expl("On est sur le vélo : à vélo.")
+                .item("Je ne prends pas le métro, je viens [en] voiture.", 1).expl("On entre dans la voiture : en voiture.")
+                .item("Ils traversent la ville [à] trottinette.", 1).expl("On est debout sur la trottinette : à trottinette.");
+
+        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Les verbes prendre et aller. Conjuguez au présent.")
+                .retenir("""
+                        À retenir : prendre → je prends, tu prends, il/elle prend, nous prenons, vous prenez, ils/elles prennent
+                        aller → je vais, tu vas, il/elle va, nous allons, vous allez, ils/elles vont""")
+                .item("Je [prends] le bus tous les matins. (prendre)", 1).expl("je prends (avec un -s).")
+                .item("Tu [prends] le métro ou le tram ? (prendre)", 1).expl("tu prends (avec un -s).")
+                .item("Nous [prenons] un taxi pour aller à la gare. (prendre)", 1).expl("nous prenons (un seul n).")
+                .item("Ils [prennent] le train pour Lyon. (prendre)", 1).expl("ils prennent (deux n).")
+                .item("Je [vais] à la gare. (aller)", 1).expl("je vais : aller est irrégulier.")
+                .item("Vous [allez] où ? (aller)", 1).expl("vous allez.")
+                .item("Elles [vont] à l'aéroport. (aller)", 1).expl("elles vont.");
+
+        new Ex(e, TypeExercice.QCM, Competence.GRAMMAIRE, "Aller à… Choisissez au, à la ou à l'.")
+                .retenir("""
+                        À retenir : à + le = au · à + la = à la · à + l' = à l' · à + les = aux
+                        Je vais au marché, à la gare, à l'aéroport, aux toilettes.""")
+                .qcm("Je vais ___ gare.", "au\n* à la\nà l'").expl("la gare → à la gare.")
+                .qcm("Il va ___ aéroport.", "au\nà la\n* à l'").expl("l'aéroport → à l'aéroport.")
+                .qcm("Nous allons ___ arrêt de bus.", "au\nà la\n* à l'").expl("l'arrêt → à l'arrêt de bus.")
+                .qcm("Tu vas ___ marché ?", "* au\nà la\nà l'").expl("le marché : à + le = au marché.")
+                .qcm("Elle va ___ station de métro.", "au\n* à la\nà l'").expl("la station → à la station.");
+
+        new Ex(e, TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
+                "Lisez les horaires du bus. Puis répondez : vrai ou faux ?")
+                .retenir("""
+                        BUS n° 12 : Gare → Hôpital
+                        Départs de la gare : 7 h 15 – 7 h 45 – 8 h 15, puis toutes les 30 minutes jusqu'à 20 h.
+                        Durée du trajet : 20 minutes.
+                        Dimanche et jours fériés : pas de bus.
+                        Ticket : 1,80 € au distributeur (2,50 € dans le bus).""")
+                .reponse("Le premier bus part à 7 h 15.", "vrai", 1).expl("Le premier départ est à 7 h 15.")
+                .reponse("Le bus va de l'hôpital à la gare.", "faux", 1).expl("Il va de la gare (départ) à l'hôpital (arrivée).")
+                .reponse("Le trajet dure 20 minutes.", "vrai", 1).expl("« Durée du trajet : 20 minutes ».")
+                .reponse("On peut prendre le bus le dimanche.", "faux", 1).expl("« Dimanche : pas de bus ».")
+                .reponse("Le ticket est moins cher dans le bus.", "faux", 1).expl("Il est plus cher dans le bus (2,50 €) qu'au distributeur (1,80 €).");
+
+        new Ex(e, TypeExercice.QCM, Competence.VOCABULAIRE, "Dans les transports. Choisissez la bonne réponse.")
+                .qcm("Vous voulez acheter un billet de train. Vous allez :", "* au guichet\nà la boulangerie\nau feu rouge")
+                .expl("Le guichet est l'endroit où on achète les billets (ou au distributeur automatique).")
+                .qcm("« Un aller-retour pour Lyon », c'est un billet pour :", "* aller à Lyon et revenir\naller à Lyon seulement\nvoyager toute l'année")
+                .expl("Aller simple = seulement aller. Aller-retour = aller et revenir.")
+                .qcm("Le feu est rouge. Les voitures :", "* s'arrêtent\npartent\naccélèrent")
+                .expl("Au feu rouge, on s'arrête. Les piétons traversent au feu vert « petit bonhomme ».")
+                .qcm("Pour demander le chemin, vous dites :", "* Pardon, où est la gare, s'il vous plaît ?\nC'est combien, la gare ?\nJe voudrais une gare.")
+                .expl("« Pardon » ou « Excusez-moi » pour commencer poliment.")
+                .qcm("« Valider son ticket », c'est :", "* passer son ticket dans la machine en montant\nacheter un ticket\njeter son ticket")
+                .expl("Dans le bus ou le tram, il faut valider son ticket, sinon on peut avoir une amende.");
+
+        new Ex(e, TypeExercice.ASSOCIATION, Competence.COMPREHENSION_ORALE, "À la gare. Associez chaque question à sa réponse.")
+                .reponse("Où est l'arrêt de bus ?", "À droite, après la boulangerie.", 1).expl("« Où » demande un lieu.")
+                .reponse("À quelle heure part le train ?", "À 10 h 30.", 1).expl("« À quelle heure » demande une heure.")
+                .reponse("C'est combien, le ticket ?", "1,80 €.", 1).expl("« C'est combien » demande un prix.")
+                .reponse("Vous allez où ?", "Je vais à Marseille.", 1).expl("« Où » + aller : on répond avec une destination.")
+                .reponse("Le trajet dure combien de temps ?", "Deux heures.", 1).expl("« Combien de temps » demande une durée.");
+
+        new Ex(e, TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE, "Remettez les mots dans l'ordre.")
+                .reponse(null, "Je prends le bus tous les matins.", 1).expl("Sujet + verbe + complément + moment.")
+                .reponse(null, "À quelle heure part le train ?", 1).expl("Après « à quelle heure », le verbe vient avant le sujet : part le train.")
+                .reponse(null, "Un aller simple pour Paris, s'il vous plaît.", 1).expl("Phrase utile au guichet.");
         return e;
     }
 
@@ -273,6 +506,18 @@ public class ModelesEvaluations {
         Ex item(String enonce, double points) { return ajouter(enonce, null, null, points); }
         Ex qcm(String enonce, String options) { return ajouter(enonce, options, null, 1); }
         Ex reponse(String enonce, String reponse, double points) { return ajouter(enonce, null, reponse, points); }
+
+        /** Explication pédagogique de la dernière question ajoutée. */
+        Ex expl(String explication) {
+            ex.getItems().getLast().setExplication(explication);
+            return this;
+        }
+
+        /** Encadré « À retenir » affiché au-dessus des questions. */
+        Ex retenir(String texte) {
+            ex.setSupport(texte);
+            return this;
+        }
 
         Ex image(String image, String reponses) {
             ajouter(null, null, reponses, 1);

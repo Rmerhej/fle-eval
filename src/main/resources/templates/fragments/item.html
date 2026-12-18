@@ -41,6 +41,10 @@
             </div>
             <input class="form-control form-control-sm" type="file" name="fichierImage" accept="image/png,image/jpeg,image/webp,image/gif">
         </div>
+        <div class="col-12">
+            <label class="form-label small mb-0">Explication montrée avec la correction <span class="text-muted">(optionnel : règle, astuce, exemple)</span></label>
+            <textarea class="form-control" name="explication" rows="2" th:text="${item?.explication}"></textarea>
+        </div>
         <input type="hidden" name="ordre" th:value="${item?.ordre ?: 0}">
     </div>
 </th:block>

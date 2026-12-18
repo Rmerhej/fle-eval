@@ -65,6 +65,36 @@ class ModelesEvaluationsTest {
     }
 
     @Test
+    void magasinEtTransports_coherents(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
+        StockageService stockage = new StockageService(dossier.toString());
+        ModelesEvaluations modeles = new ModelesEvaluations(null, stockage);
+        for (Evaluation e : List.of(modeles.magasin(), modeles.transports())) {
+            for (Exercice ex : e.getExercices()) {
+                for (Item i : ex.getItems()) {
+                    assertThat(i.getExplication()).as(e.getTitre() + " / " + ex.getConsigne()).isNotBlank();
+                    if (i.getImage() != null) assertThat(java.nio.file.Files.size(stockage.chemin(i.getImage()))).isPositive();
+                    List<String> bonnes = bonnesReponses(ex.getType(), i);
+                    assertThat(correction.corriger(i, ex.getType(), bonnes, false).points())
+                            .as(e.getTitre() + " / " + ex.getConsigne() + " / " + i.getEnonce()).isEqualTo(i.getPoints());
+                    if (ex.getType() == TypeExercice.REPONSE_COURTE || ex.getType() == TypeExercice.IMAGE_NOM)
+                        for (String alt : Texte.alternatives(i.getReponseAttendue()))
+                            assertThat(correction.corriger(i, ex.getType(), List.of(alt), false).points()).as(alt).isEqualTo(1);
+                }
+            }
+        }
+        // Remettre dans l'ordre : les mots proposés suffisent à reconstituer la phrase.
+        var vue = new fr.fle.evaluations.web.Vue();
+        for (Evaluation e : List.of(modeles.magasin(), modeles.transports()))
+            for (Exercice ex : e.getExercices())
+                if (ex.getType() == TypeExercice.REMETTRE_EN_ORDRE)
+                    for (Item i : ex.getItems()) {
+                        i.setId(1L);
+                        String phrase = String.join(" ", vue.motsMelanges(i));
+                        assertThat(phrase.split(" ")).containsExactlyInAnyOrder(i.getReponseAttendue().split(" "));
+                    }
+    }
+
+    @Test
     void a1_erreursTypiquesSanctionnees() {
         Evaluation e = ModelesEvaluations.a1Bases();
         Exercice etreAvoir = e.getExercices().getFirst();
