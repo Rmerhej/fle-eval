@@ -25,6 +25,8 @@
                     </form>
                     <a th:if="${d.entrainement()}" class="btn btn-outline-primary w-100 mt-2"
                        th:href="@{/apprenant/evaluations/{id}/entrainement(id=${e.id})}">S'entraîner (non noté)</a>
+                    <button th:unless="${d.entrainement()}" type="button" class="btn btn-outline-secondary w-100 mt-2" disabled>S'entraîner (non noté)</button>
+                    <div th:unless="${d.entrainement()}" class="small text-muted mt-1 text-center">Disponible après avoir passé l'évaluation notée.</div>
                 </div>
             </div>
         </div>
