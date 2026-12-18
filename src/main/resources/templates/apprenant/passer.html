@@ -67,10 +67,10 @@
                     <fieldset th:if="${t == 'QCM'}">
                         <legend class="fs-5" th:text="${si.count} + '. ' + ${item.enonce}"></legend>
                         <div class="small text-muted mb-1" th:if="${item.choixMultiple}">Plusieurs réponses possibles.</div>
-                        <div class="form-check" th:each="o,so : ${item.optionsAffichees}">
+                        <div class="form-check" th:each="k : ${@vue.ordreOptions(item, tentative != null ? tentative.id : null)}">
                             <input class="form-check-input" th:type="${item.choixMultiple} ? 'checkbox' : 'radio'" th:name="${n}"
-                                   th:value="${so.index}" th:id="${n} + '-' + ${so.index}">
-                            <label class="form-check-label fs-5" th:for="${n} + '-' + ${so.index}" th:text="${o}"></label>
+                                   th:value="${k}" th:id="${n} + '-' + ${k}">
+                            <label class="form-check-label fs-5" th:for="${n} + '-' + ${k}" th:text="${item.optionsAffichees[k]}"></label>
                         </div>
                     </fieldset>
 
