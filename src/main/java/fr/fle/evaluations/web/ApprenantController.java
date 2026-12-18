@@ -49,7 +49,7 @@ public class ApprenantController {
             if (!service.estAccessible(e, moi, maintenant)) continue;
             boolean enCours = tentatives.findFirstByEvaluationAndApprenantAndFinIsNull(e, moi).isPresent();
             long restantes = service.tentativesRestantes(e, moi);
-            dispo.add(new Disponible(e, restantes, enCours, true));
+            dispo.add(new Disponible(e, restantes, enCours, service.entrainementDebloque(e, moi)));
         }
         model.addAttribute("disponibles", dispo);
         model.addAttribute("mesTentatives", tentatives.findByApprenantOrderByDebutDesc(moi).stream().filter(Tentative::isTerminee).toList());
@@ -103,7 +103,8 @@ public class ApprenantController {
 
     private Evaluation evaluationEntrainement(Long id) {
         Evaluation e = evaluations.findById(id).orElseThrow(NonTrouveException::new);
-        if (!service.estAccessible(e, courant.get(), LocalDateTime.now()))
+        Utilisateur moi = courant.get();
+        if (!service.estAccessible(e, moi, LocalDateTime.now()) || !service.entrainementDebloque(e, moi))
             throw new NonTrouveException();
         return e;
     }

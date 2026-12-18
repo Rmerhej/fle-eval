@@ -29,6 +29,11 @@ public class TentativeService {
         return Math.max(0, e.getTentativesMax() - tentatives.countByEvaluationAndApprenantAndFinIsNotNull(e, u));
     }
 
+    /** L'entraînement (qui montre les réponses) s'ouvre après une première évaluation notée terminée. */
+    public boolean entrainementDebloque(Evaluation e, Utilisateur u) {
+        return tentatives.countByEvaluationAndApprenantAndFinIsNotNull(e, u) > 0;
+    }
+
     /** Reprend la tentative en cours ou en démarre une nouvelle. */
     @Transactional
     public Tentative demarrer(Evaluation e, Utilisateur u) {
