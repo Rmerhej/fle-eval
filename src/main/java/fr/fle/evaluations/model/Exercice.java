@@ -34,6 +34,23 @@ public class Exercice {
     @Column(nullable = false, length = 500)
     private String consigne;
 
+    /** Notion travaillée (ex. « Articles partitifs »), utilisée pour le bilan de l'apprenant. */
+    @Column(length = 120)
+    private String notion;
+
+    /** Notion pour le bilan : la notion saisie, sinon la première phrase de la consigne. */
+    public String getNotionBilan() {
+        if (notion != null && !notion.isBlank()) return notion.trim();
+        String c = consigne == null ? "" : consigne.trim();
+        int fin = c.length();
+        for (char p : new char[]{'.', '?', '!', ':'}) {
+            int i = c.indexOf(p);
+            if (i > 0 && i < fin) fin = i;
+        }
+        String n = c.substring(0, fin).trim();
+        return n.length() > 80 ? n.substring(0, 80) + "…" : n;
+    }
+
     /** Texte support (document de compréhension écrite, exemple…). */
     @Column(columnDefinition = "TEXT")
     private String support;

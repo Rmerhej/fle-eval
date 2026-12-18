@@ -28,6 +28,7 @@ public class AdminUtilisateurController {
     private final UtilisateurRepository utilisateurs;
     private final TentativeRepository tentatives;
     private final PasswordEncoder encoder;
+    private final fr.fle.evaluations.service.BilanService bilans;
 
     @GetMapping
     public String liste(Model model) {
@@ -37,10 +38,12 @@ public class AdminUtilisateurController {
     }
 
     @GetMapping("/{id}")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public String fiche(@PathVariable Long id, Model model) {
         Utilisateur u = trouver(id);
         model.addAttribute("apprenant", u);
         model.addAttribute("tentatives", tentatives.findByApprenantOrderByDebutDesc(u));
+        model.addAttribute("bilan", bilans.bilan(u));
         model.addAttribute("niveaux", Niveau.values());
         return "admin/apprenant";
     }

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="bilan(bilan, pourApprenant)">
+    <div th:if="${bilan.vide}" class="text-muted border rounded p-4 text-center">
+        Pas encore de bilan : il apparaîtra après la première évaluation rendue.
+    </div>
+    <th:block th:unless="${bilan.vide}">
+        <p class="text-muted small" th:text="'D\'après la dernière copie de ' + ${bilan.nbEvaluations} + ' évaluation(s) · moyenne '
+            + ${#numbers.formatDecimal(bilan.moyenneSur20, 1, 1, 'COMMA')} + ' / 20'"></p>
+
+        <div class="table-responsive mb-4">
+            <table class="table align-middle">
+                <thead><tr><th>Notion</th><th>Questions</th><th style="width: 35%">Réussite</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="n : ${bilan.notions}">
+                    <td><span class="fw-semibold" th:text="${n.nom}"></span>
+                        <div class="small text-muted" th:if="${n.competence}" th:text="${n.competence}"></div></td>
+                    <td th:text="${n.nbQuestions}"></td>
+                    <td><div class="progress" style="height: 1.2rem">
+                        <div class="progress-bar" th:classappend="${n.statut == 'ACQUIS'} ? 'bg-success' : (${n.statut == 'EN_PROGRES'} ? 'bg-warning' : 'bg-danger')"
+                             th:style="'width:' + ${n.taux} + '%'" th:text="${#numbers.formatDecimal(n.taux, 1, 0)} + ' %'"></div></div></td>
+                    <td class="text-nowrap">
+                        <span th:if="${n.statut == 'ACQUIS'}" class="badge text-bg-success">Acquis</span>
+                        <span th:if="${n.statut == 'EN_PROGRES'}" class="badge text-bg-warning">En progrès</span>
+                        <span th:if="${n.statut == 'A_REVOIR'}" class="badge text-bg-danger">À revoir</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="h5 mb-3" th:unless="${bilan.aRevoir().isEmpty()}"
+            th:text="${pourApprenant} ? 'Ce que je dois revoir' : 'Points à retravailler'"></h2>
+        <div class="card mb-3" th:each="n : ${bilan.aRevoir()}">
+            <div class="card-header d-flex justify-content-between">
+                <strong th:text="${n.nom}"></strong>
+                <span th:text="${#numbers.formatDecimal(n.taux, 1, 0)} + ' % de réussite'"></span>
+            </div>
+            <div class="card-body">
+                <div th:each="r : ${n.rappels}" class="support pre mb-3 small" th:text="${r}"></div>
+                <div class="small text-muted mb-1" th:unless="${n.erreurs.isEmpty()}">Exemples d'erreurs :</div>
+                <div th:each="e : ${n.erreurs}" class="border-start border-3 border-danger ps-2 mb-2 small">
+                    <div th:text="${e.question}"></div>
+                    <div><span class="text-muted">Réponse donnée :</span> <strong th:text="${e.reponse}"></strong></div>
+                    <div class="pre text-muted" th:text="${e.correction}"></div>
+                    <div class="explication mt-1 pre" th:if="${e.explication}" th:text="${e.explication}"></div>
+                </div>
+            </div>
+        </div>
+        <p th:if="${bilan.aRevoir().isEmpty()}" class="alert alert-success">Toutes les notions sont acquises. Bravo !</p>
+    </th:block>
+</th:block>
+</body>
+</html>

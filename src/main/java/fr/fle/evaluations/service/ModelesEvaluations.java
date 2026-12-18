@@ -72,28 +72,28 @@ public class ModelesEvaluations {
         e.setToleranceAccents(true);
 
         String consigne = " Écrivez le nom avec « un », « une » ou « des ».";
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La nourriture." + consigne)
+        new Ex(e, "Vocabulaire : la nourriture", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La nourriture." + consigne)
                 .image(image("pomme"), "une pomme")
                 .image(image("banane"), "une banane")
                 .image(image("baguette"), "une baguette|un pain")
                 .image(image("fromage"), "un fromage|du fromage")
                 .image(image("oeuf"), "un œuf|un oeuf")
                 .image(image("carotte"), "une carotte");
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La maison et les objets." + consigne)
+        new Ex(e, "Vocabulaire : la maison et les objets", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La maison et les objets." + consigne)
                 .image(image("maison"), "une maison")
                 .image(image("chaise"), "une chaise")
                 .image(image("lit"), "un lit")
                 .image(image("cle"), "une clé|une clef")
                 .image(image("livre"), "un livre")
                 .image(image("telephone"), "un téléphone|un portable|un smartphone|un téléphone portable");
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les animaux et la rue." + consigne)
+        new Ex(e, "Vocabulaire : les animaux et la rue", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les animaux et la rue." + consigne)
                 .image(image("chat"), "un chat")
                 .image(image("chien"), "un chien")
                 .image(image("poisson"), "un poisson")
                 .image(image("voiture"), "une voiture")
                 .image(image("velo"), "un vélo|une bicyclette")
                 .image(image("arbre"), "un arbre");
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les affaires personnelles." + consigne)
+        new Ex(e, "Vocabulaire : les affaires personnelles", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les affaires personnelles." + consigne)
                 .image(image("parapluie"), "un parapluie")
                 .image(image("lunettes"), "des lunettes|une paire de lunettes")
                 .image(image("chaussures"), "des chaussures|des baskets|une paire de chaussures");
@@ -116,7 +116,7 @@ public class ModelesEvaluations {
         e.setToleranceAccents(true);
 
         String consigne = " Écrivez le nom avec son article.";
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La table et la cuisine." + consigne)
+        new Ex(e, "Vocabulaire : la table et la cuisine", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "La table et la cuisine." + consigne)
                 .image(image("assiette"), "une assiette|une assiette et des couverts|des couverts")
                 .image(image("couverts"), "une fourchette et un couteau|des couverts|un couteau et une fourchette")
                 .image(image("cuillere"), "une cuillère|une cuiller")
@@ -125,12 +125,12 @@ public class ModelesEvaluations {
                 .image(image("poele"), "une poêle")
                 .image(image("theiere"), "une théière")
                 .image(image("sel"), "le sel|du sel|une salière");
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les boissons." + consigne)
+        new Ex(e, "Vocabulaire : les boissons", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les boissons." + consigne)
                 .image(image("verre-de-vin"), "un verre de vin|un verre|du vin")
                 .image(image("biere"), "une bière|un verre de bière|de la bière")
                 .image(image("cafe"), "un café|une tasse de café|une tasse")
                 .image(image("bouteille"), "une bouteille|une bouteille de champagne|du champagne");
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les plats." + consigne)
+        new Ex(e, "Vocabulaire : les plats", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les plats." + consigne)
                 .image(image("salade"), "une salade")
                 .image(image("soupe"), "une soupe|un plat|une marmite|un ragoût")
                 .image(image("steak"), "un steak|de la viande|un morceau de viande|une viande")
@@ -139,11 +139,11 @@ public class ModelesEvaluations {
                 .image(image("pates"), "des pâtes|des spaghettis|des spaghetti")
                 .image(image("pizza"), "une pizza")
                 .image(image("hamburger"), "un hamburger|un burger");
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les desserts et le petit-déjeuner." + consigne)
+        new Ex(e, "Vocabulaire : les desserts", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les desserts et le petit-déjeuner." + consigne)
                 .image(image("gateau"), "un gâteau|une part de gâteau")
                 .image(image("glace"), "une glace")
                 .image(image("croissant"), "un croissant");
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Au restaurant." + consigne)
+        new Ex(e, "Vocabulaire : au restaurant", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Au restaurant." + consigne)
                 .image(image("cuisinier"), "un cuisinier|une cuisinière|un chef|un chef cuisinier")
                 .image(image("addition"), "l'addition|une addition|un ticket|une facture|la note");
         return e;
@@ -157,6 +157,7 @@ public class ModelesEvaluations {
         e.setNiveau(Niveau.A1);
         e.setDureeMinutes(45);
         e.setTentativesMax(3);
+        e.setEntrainementAutorise(true);
         e.setAfficherCorrection(true);
         e.setToleranceAccents(true);
         return e;
@@ -169,7 +170,7 @@ public class ModelesEvaluations {
                 Après l'envoi, chaque réponse est corrigée et expliquée (💡). Vous pouvez la refaire 3 fois.
                 Durée : 45 minutes. Illustrations : Twemoji (CC BY 4.0).""");
 
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE,
+        new Ex(e, "Vocabulaire : les courses", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE,
                 "Les objets des courses. Écrivez le nom avec « un », « une » ou « des ».")
                 .image(image("caddie"), "un caddie|un chariot|un caddy")
                 .expl("On dit « un caddie » ou « un chariot ». On le prend à l'entrée du supermarché.")
@@ -188,7 +189,7 @@ public class ModelesEvaluations {
                 .image(image("etiquette"), "une étiquette|un prix|le prix")
                 .expl("L'étiquette indique le prix : « Ça coûte combien ? »");
 
-        new Ex(e, TypeExercice.ASSOCIATION, Competence.VOCABULAIRE, "Les rayons. Où trouve-t-on ces produits ?")
+        new Ex(e, "Vocabulaire : les rayons et les commerces", TypeExercice.ASSOCIATION, Competence.VOCABULAIRE, "Les rayons. Où trouve-t-on ces produits ?")
                 .retenir("""
                         À retenir : les rayons et les commerces
                         • la boulangerie : le pain, les croissants
@@ -204,7 +205,7 @@ public class ModelesEvaluations {
                 .reponse("les tomates", "les fruits et légumes", 1).expl("La tomate est un fruit… mais on la trouve au rayon fruits et légumes !")
                 .reponse("un pantalon", "les vêtements", 1).expl("Un pantalon, une robe, un t-shirt : ce sont des vêtements.");
 
-        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+        new Ex(e, "Les articles partitifs", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
                 "Les articles partitifs. Complétez avec du, de la, de l', des ou de / d'.")
                 .retenir("""
                         À retenir : pour une quantité qu'on ne compte pas
@@ -220,7 +221,7 @@ public class ModelesEvaluations {
                 .item("Non merci, je ne prends pas [de] sucre.", 1).expl("Après une négation (ne… pas), du / de la / des deviennent « de ».")
                 .item("Désolé, il n'y a plus [d']œufs.", 1).expl("Négation + voyelle : « d' » → il n'y a plus d'œufs.");
 
-        new Ex(e, TypeExercice.QCM, Competence.VOCABULAIRE, "Les quantités. Choisissez le bon mot.")
+        new Ex(e, "Les quantités", TypeExercice.QCM, Competence.VOCABULAIRE, "Les quantités. Choisissez le bon mot.")
                 .retenir("""
                         À retenir : une quantité + de
                         un kilo de pommes · un litre de lait · une bouteille d'eau
@@ -233,7 +234,7 @@ public class ModelesEvaluations {
                 .qcm("Quatre ___ de jambon.", "* tranches\nbouteilles\nlitres").expl("Le jambon se coupe en tranches.")
                 .qcm("Un kilo ___ tomates.", "* de\ndes\ndu").expl("Après une quantité : « de » → un kilo de tomates.");
 
-        new Ex(e, TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
+        new Ex(e, "Compréhension d'un dialogue", TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
                 "Lisez le dialogue à l'épicerie. Puis répondez : vrai ou faux ?")
                 .retenir("""
                         — Bonjour monsieur ! Je voudrais un kilo de tomates, s'il vous plaît.
@@ -250,7 +251,7 @@ public class ModelesEvaluations {
                 .reponse("Elle paie 5,40 €.", "vrai", 1).expl("« Ça fait 5 euros 40 » = 5,40 €.")
                 .reponse("Elle paie en espèces.", "faux", 1).expl("Elle paie par carte. « En espèces » = avec des billets et des pièces.");
 
-        new Ex(e, TypeExercice.QCM, Competence.COMPREHENSION_ORALE, "Les phrases utiles. Que dites-vous ?")
+        new Ex(e, "Les phrases utiles au magasin", TypeExercice.QCM, Competence.COMPREHENSION_ORALE, "Les phrases utiles. Que dites-vous ?")
                 .qcm("Vous voulez connaître le prix :", "* C'est combien ?\nOù est-ce ?\nQuelle heure est-il ?")
                 .expl("On dit aussi : « Ça coûte combien ? » ou « Ça fait combien ? »")
                 .qcm("Vous commandez poliment :", "* Je voudrais un kilo de pommes.\nDonne-moi des pommes.\nPommes !")
@@ -262,12 +263,12 @@ public class ModelesEvaluations {
                 .qcm("Vous cherchez le lait :", "* Excusez-moi, où est le rayon des produits laitiers ?\nC'est combien, le lait ?\nJe voudrais payer.")
                 .expl("Pour demander où est un produit : « Excusez-moi, où est… ? »");
 
-        new Ex(e, TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE, "Remettez les mots dans l'ordre.")
+        new Ex(e, "L'ordre des mots dans la phrase", TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE, "Remettez les mots dans l'ordre.")
                 .reponse(null, "Je voudrais un kilo de pommes.", 1).expl("Sujet + verbe + quantité + de + produit.")
                 .reponse(null, "Où est le rayon des fruits ?", 1).expl("Question avec « où » : Où + est + le lieu ?")
                 .reponse(null, "Je peux payer par carte ?", 1).expl("À l'oral, une question peut garder l'ordre de la phrase normale avec « ? ».");
 
-        new Ex(e, TypeExercice.REPONSE_COURTE, Competence.COMPREHENSION_ECRITE,
+        new Ex(e, "Les nombres et les prix", TypeExercice.REPONSE_COURTE, Competence.COMPREHENSION_ECRITE,
                 "Les prix. Écrivez le prix en chiffres (exemple : deux euros cinquante → 2,50 €).")
                 .retenir("""
                         À retenir : en France, on écrit une virgule dans les prix.
@@ -287,7 +288,7 @@ public class ModelesEvaluations {
                 Après l'envoi, chaque réponse est corrigée et expliquée (💡). Vous pouvez la refaire 3 fois.
                 Durée : 45 minutes. Illustrations : Twemoji (CC BY 4.0).""");
 
-        new Ex(e, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE,
+        new Ex(e, "Vocabulaire : les transports", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE,
                 "Les moyens de transport. Écrivez le nom avec « un », « une » ou « le », « la ».")
                 .image(image("bus"), "un bus|un autobus|le bus").expl("On dit « le bus » ou « l'autobus ». On l'attend à l'arrêt de bus.")
                 .image(image("metro"), "un métro|le métro").expl("On prend le métro à la station de métro.")
@@ -303,7 +304,7 @@ public class ModelesEvaluations {
                 .image(image("feu"), "un feu|un feu rouge|un feu tricolore|le feu").expl("Rouge : on s'arrête. Vert : on passe. Orange : attention !")
                 .image(image("valise"), "une valise|la valise").expl("On met ses vêtements dans une valise pour voyager.");
 
-        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "En ou à ? Complétez.")
+        new Ex(e, "Les prépositions en / à", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "En ou à ? Complétez.")
                 .retenir("""
                         À retenir
                         • EN : on entre dans le véhicule → en bus, en métro, en train, en voiture, en avion, en taxi
@@ -315,7 +316,7 @@ public class ModelesEvaluations {
                 .item("Je ne prends pas le métro, je viens [en] voiture.", 1).expl("On entre dans la voiture : en voiture.")
                 .item("Ils traversent la ville [à] trottinette.", 1).expl("On est debout sur la trottinette : à trottinette.");
 
-        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+        new Ex(e, "Les verbes prendre et aller", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
                 "Les verbes prendre et aller. Conjuguez au présent.")
                 .retenir("""
                         À retenir : prendre → je prends, tu prends, il/elle prend, nous prenons, vous prenez, ils/elles prennent
@@ -328,7 +329,7 @@ public class ModelesEvaluations {
                 .item("Vous [allez] où ? (aller)", 1).expl("vous allez.")
                 .item("Elles [vont] à l'aéroport. (aller)", 1).expl("elles vont.");
 
-        new Ex(e, TypeExercice.QCM, Competence.GRAMMAIRE, "Aller à… Choisissez au, à la ou à l'.")
+        new Ex(e, "À + article : au, à la, à l'", TypeExercice.QCM, Competence.GRAMMAIRE, "Aller à… Choisissez au, à la ou à l'.")
                 .retenir("""
                         À retenir : à + le = au · à + la = à la · à + l' = à l' · à + les = aux
                         Je vais au marché, à la gare, à l'aéroport, aux toilettes.""")
@@ -338,7 +339,7 @@ public class ModelesEvaluations {
                 .qcm("Tu vas ___ marché ?", "* au\nà la\nà l'").expl("le marché : à + le = au marché.")
                 .qcm("Elle va ___ station de métro.", "au\n* à la\nà l'").expl("la station → à la station.");
 
-        new Ex(e, TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
+        new Ex(e, "Compréhension d'un horaire", TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
                 "Lisez les horaires du bus. Puis répondez : vrai ou faux ?")
                 .retenir("""
                         BUS n° 12 : Gare → Hôpital
@@ -352,7 +353,7 @@ public class ModelesEvaluations {
                 .reponse("On peut prendre le bus le dimanche.", "faux", 1).expl("« Dimanche : pas de bus ».")
                 .reponse("Le ticket est moins cher dans le bus.", "faux", 1).expl("Il est plus cher dans le bus (2,50 €) qu'au distributeur (1,80 €).");
 
-        new Ex(e, TypeExercice.QCM, Competence.VOCABULAIRE, "Dans les transports. Choisissez la bonne réponse.")
+        new Ex(e, "Vocabulaire : les situations de transport", TypeExercice.QCM, Competence.VOCABULAIRE, "Dans les transports. Choisissez la bonne réponse.")
                 .qcm("Vous voulez acheter un billet de train. Vous allez :", "* au guichet\nà la boulangerie\nau feu rouge")
                 .expl("Le guichet est l'endroit où on achète les billets (ou au distributeur automatique).")
                 .qcm("« Un aller-retour pour Lyon », c'est un billet pour :", "* aller à Lyon et revenir\naller à Lyon seulement\nvoyager toute l'année")
@@ -364,14 +365,14 @@ public class ModelesEvaluations {
                 .qcm("« Valider son ticket », c'est :", "* passer son ticket dans la machine en montant\nacheter un ticket\njeter son ticket")
                 .expl("Dans le bus ou le tram, il faut valider son ticket, sinon on peut avoir une amende.");
 
-        new Ex(e, TypeExercice.ASSOCIATION, Competence.COMPREHENSION_ORALE, "À la gare. Associez chaque question à sa réponse.")
+        new Ex(e, "Les questions (où, quand, combien)", TypeExercice.ASSOCIATION, Competence.COMPREHENSION_ORALE, "À la gare. Associez chaque question à sa réponse.")
                 .reponse("Où est l'arrêt de bus ?", "À droite, après la boulangerie.", 1).expl("« Où » demande un lieu.")
                 .reponse("À quelle heure part le train ?", "À 10 h 30.", 1).expl("« À quelle heure » demande une heure.")
                 .reponse("C'est combien, le ticket ?", "1,80 €.", 1).expl("« C'est combien » demande un prix.")
                 .reponse("Vous allez où ?", "Je vais à Marseille.", 1).expl("« Où » + aller : on répond avec une destination.")
                 .reponse("Le trajet dure combien de temps ?", "Deux heures.", 1).expl("« Combien de temps » demande une durée.");
 
-        new Ex(e, TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE, "Remettez les mots dans l'ordre.")
+        new Ex(e, "L'ordre des mots dans la phrase", TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE, "Remettez les mots dans l'ordre.")
                 .reponse(null, "Je prends le bus tous les matins.", 1).expl("Sujet + verbe + complément + moment.")
                 .reponse(null, "À quelle heure part le train ?", 1).expl("Après « à quelle heure », le verbe vient avant le sujet : part le train.")
                 .reponse(null, "Un aller simple pour Paris, s'il vous plaît.", 1).expl("Phrase utile au guichet.");
@@ -402,7 +403,7 @@ public class ModelesEvaluations {
         e.setToleranceAccents(true);
 
         // 1. Être et avoir au présent
-        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+        new Ex(e, "Les verbes être et avoir", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
                 "Être et avoir. Complétez avec le verbe être ou avoir au présent.")
                 .item("Je [suis] étudiant. J'[ai] 30 ans.", 2)
                 .item("Tu [es] fatigué ? Tu [as] faim ?", 2)
@@ -412,7 +413,7 @@ public class ModelesEvaluations {
                 .item("Ils [sont] en retard. Ils [ont] un problème avec le bus.", 2);
 
         // 2. Être ou avoir ?
-        new Ex(e, TypeExercice.QCM, Competence.GRAMMAIRE, "Être ou avoir ? Choisissez le bon verbe.")
+        new Ex(e, "Les verbes être et avoir", TypeExercice.QCM, Competence.GRAMMAIRE, "Être ou avoir ? Choisissez le bon verbe.")
                 .qcm("Marie ___ mariée.", "* est\na")
                 .qcm("Nous ___ froid.", "sommes\n* avons")
                 .qcm("Mes parents ___ au travail.", "* sont\nont")
@@ -420,7 +421,7 @@ public class ModelesEvaluations {
                 .qcm("Je ___ content d'être ici.", "* suis\nai");
 
         // 3. La phrase simple : ordre des mots
-        new Ex(e, TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE,
+        new Ex(e, "L'ordre des mots dans la phrase", TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE,
                 "La phrase simple. Cliquez sur les mots dans le bon ordre.")
                 .reponse(null, "Je parle français.", 1)
                 .reponse(null, "Paul habite à Lyon.", 1)
@@ -428,7 +429,7 @@ public class ModelesEvaluations {
                 .reponse(null, "Elle a un chat noir.", 1);
 
         // 4. Le genre : un ou une ?
-        new Ex(e, TypeExercice.QCM, Competence.GRAMMAIRE, "Le genre. Masculin ou féminin ? Choisissez « un » ou « une ».")
+        new Ex(e, "Le genre (masculin / féminin)", TypeExercice.QCM, Competence.GRAMMAIRE, "Le genre. Masculin ou féminin ? Choisissez « un » ou « une ».")
                 .qcm("___ livre", "* un\nune")
                 .qcm("___ table", "un\n* une")
                 .qcm("___ voiture", "un\n* une")
@@ -437,7 +438,7 @@ public class ModelesEvaluations {
                 .qcm("___ téléphone", "* un\nune");
 
         // 5. Le genre : adjectifs et noms au féminin
-        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+        new Ex(e, "Le genre (masculin / féminin)", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
                 "Le genre. Écrivez le mot au féminin.")
                 .item("Il est grand. → Elle est [grande].", 1)
                 .item("Il est français. → Elle est [française].", 1)
@@ -446,7 +447,7 @@ public class ModelesEvaluations {
                 .item("C'est un ami. → C'est une [amie].", 1);
 
         // 6. Le nombre : singulier → pluriel
-        new Ex(e, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+        new Ex(e, "Le nombre (singulier / pluriel)", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
                 "Le nombre. Écrivez le mot au pluriel.")
                 .item("un livre → des [livres]", 1)
                 .item("une fille → des [filles]", 1)
@@ -456,7 +457,7 @@ public class ModelesEvaluations {
                 .item("La pomme est verte. → Les pommes sont [vertes].", 1);
 
         // 7. Les adjectifs possessifs
-        new Ex(e, TypeExercice.QCM, Competence.GRAMMAIRE, "Les adjectifs possessifs. Choisissez le bon mot.")
+        new Ex(e, "Les adjectifs possessifs", TypeExercice.QCM, Competence.GRAMMAIRE, "Les adjectifs possessifs. Choisissez le bon mot.")
                 .qcm("C'est ___ sac. (à moi)", "* mon\nma\nmes")
                 .qcm("C'est ___ voiture. (à moi)", "mon\n* ma\nmes")
                 .qcm("Ce sont ___ clés. (à toi)", "ton\nta\n* tes")
@@ -466,7 +467,7 @@ public class ModelesEvaluations {
                 .qcm("Ils habitent avec ___ parents.", "leur\n* leurs\nses");
 
         // 8. La négation simple
-        new Ex(e, TypeExercice.REPONSE_COURTE, Competence.GRAMMAIRE,
+        new Ex(e, "La négation", TypeExercice.REPONSE_COURTE, Competence.GRAMMAIRE,
                 "La négation. Écrivez la phrase à la forme négative (ne… pas).")
                 .reponse("Je parle anglais.", "Je ne parle pas anglais.", 1)
                 .reponse("Il est marié.", "Il n'est pas marié.", 1)
@@ -475,7 +476,7 @@ public class ModelesEvaluations {
                 .reponse("Elle travaille le lundi.", "Elle ne travaille pas le lundi.", 1);
 
         // 9. Compréhension écrite : tout ensemble
-        Ex ce = new Ex(e, TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
+        Ex ce = new Ex(e, "Compréhension d'un texte", TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
                 "Lisez le texte. Puis répondez : vrai ou faux ?");
         ce.ex.setSupport("""
                 Bonjour ! Je m'appelle Sofia. Je suis italienne et j'ai 28 ans.
@@ -494,7 +495,8 @@ public class ModelesEvaluations {
     private static final class Ex {
         final Exercice ex = new Exercice();
 
-        Ex(Evaluation e, TypeExercice type, Competence c, String consigne) {
+        Ex(Evaluation e, String notion, TypeExercice type, Competence c, String consigne) {
+            ex.setNotion(notion);
             ex.setEvaluation(e);
             ex.setOrdre(e.getExercices().size() + 1);
             ex.setType(type);

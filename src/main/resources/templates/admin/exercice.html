@@ -38,6 +38,10 @@
             </div>
         </div>
         <div class="mb-3">
+            <label class="form-label">Notion travaillée <span class="text-muted small">(pour le bilan de l'apprenant, ex. « Articles partitifs », « Le passé composé »)</span></label>
+            <input class="form-control" name="notion" th:value="${exercice.notion}" maxlength="120" th:placeholder="${exercice.consigne} ? ${exercice.notionBilan} : ''">
+        </div>
+        <div class="mb-3">
             <label class="form-label">Consigne *</label>
             <input class="form-control" name="consigne" th:value="${exercice.consigne}" required maxlength="500">
         </div>

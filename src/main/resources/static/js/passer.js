@@ -5,6 +5,7 @@
     if (!form) return;
     const cle = 'eval-' + form.dataset.cle;
     let envoye = false;
+    const urlVerifier = form.dataset.verifier;
 
     // --- Clavier d'accents : insère dans le dernier champ actif ---
     let dernierChamp = null;
@@ -47,9 +48,11 @@
             else el.value = v;
         });
     }
-    restaurer();
-    form.addEventListener('input', sauvegarder);
-    form.addEventListener('change', sauvegarder);
+    if (!urlVerifier) {
+        restaurer();
+        form.addEventListener('input', sauvegarder);
+        form.addEventListener('change', sauvegarder);
+    }
 
     // --- Remettre dans l'ordre ---
     form.querySelectorAll('.ordre').forEach(bloc => {
@@ -121,12 +124,74 @@
         tick();
     }
 
+    // --- Mode entraînement : vérification question par question ---
+    if (urlVerifier) {
+        const csrf = form.querySelector('input[type=hidden][name^="_csrf"], input[type=hidden][name="_csrf"]');
+        let total = 0, totalMax = 0;
+        const score = document.getElementById('score-entrainement');
+        const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
+        form.querySelectorAll('.item[data-item]').forEach(item => {
+            const bouton = item.querySelector('.verifier');
+            const retour = item.querySelector('.retour');
+            if (!bouton) return;
+            bouton.addEventListener('click', async () => {
+                const donnees = new URLSearchParams();
+                if (csrf) donnees.append(csrf.name, csrf.value);
+                item.querySelectorAll('input, textarea, select').forEach(el => {
+                    if (!el.name || !el.name.startsWith('r_')) return;
+                    if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) return;
+                    donnees.append(el.name, el.value);
+                });
+                bouton.disabled = true;
+                try {
+                    const rep = await fetch(urlVerifier + item.dataset.item, {
+                        method: 'POST', body: donnees,
+                        headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json'}
+                    });
+                    if (!rep.ok) throw new Error(rep.status);
+                    const r = await rep.json();
+                    retour.replaceChildren();
+                    const boite = document.createElement('div');
+                    const juste = !r.enAttente && r.points >= r.pointsMax - 1e-9;
+                    boite.className = 'alert py-2 mb-0 ' + (r.enAttente ? 'alert-secondary' : juste ? 'alert-success' : r.points > 0 ? 'alert-warning' : 'alert-danger');
+                    const titre = document.createElement('div');
+                    titre.className = 'fw-semibold';
+                    titre.textContent = r.enAttente ? 'Réponse libre : votre formateur la corrigera lors de l\'évaluation.'
+                        : (juste ? '✔ Bravo ! ' : '✘ ') + fmt(r.points) + ' / ' + fmt(r.pointsMax);
+                    boite.appendChild(titre);
+                    if (!juste && r.correction) {
+                        const c = document.createElement('div');
+                        c.className = 'small pre';
+                        c.textContent = r.correction;
+                        boite.appendChild(c);
+                    }
+                    if (r.explication) {
+                        const e = document.createElement('div');
+                        e.className = 'explication small mt-2 pre';
+                        e.textContent = r.explication;
+                        boite.appendChild(e);
+                    }
+                    retour.appendChild(boite);
+                    if (!r.enAttente) {
+                        total += r.points; totalMax += r.pointsMax;
+                        if (score) score.textContent = fmt(total) + ' / ' + fmt(totalMax);
+                    }
+                    item.querySelectorAll('input, textarea, select, .mot, .effacer').forEach(el => el.disabled = true);
+                    bouton.textContent = 'Vérifié';
+                } catch (err) {
+                    bouton.disabled = false;
+                    retour.textContent = 'La vérification a échoué. Réessayez.';
+                }
+            });
+        });
+    }
+
     // --- Envoi ---
     form.addEventListener('submit', e => {
-        if (form.getAttribute('action') === '#') { e.preventDefault(); return; }
+        if (form.getAttribute('action') === '#' || urlVerifier) { e.preventDefault(); return; }
         if (!envoye && !confirm('Envoyer vos réponses ? Vous ne pourrez plus les modifier.')) { e.preventDefault(); return; }
         envoye = true;
         localStorage.removeItem(cle);
     });
-    window.addEventListener('beforeunload', e => { if (!envoye) { sauvegarder(); } });
+    window.addEventListener('beforeunload', () => { if (!envoye && !urlVerifier) { sauvegarder(); } });
 })();

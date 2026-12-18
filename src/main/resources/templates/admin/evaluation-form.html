@@ -50,6 +50,11 @@
             <input class="form-check-input" type="checkbox" name="afficherCorrection" value="true" id="ac" th:checked="${evaluation.afficherCorrection}">
             <label class="form-check-label" for="ac">Montrer la correction détaillée à l'apprenant après l'envoi</label>
         </div>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="entrainementAutorise" value="true" id="en" th:checked="${evaluation.entrainementAutorise}">
+            <label class="form-check-label" for="en">Mode entraînement : les apprenants peuvent aussi s'exercer, question par question, avec la correction immédiate
+                <span class="text-muted small">(non noté ; attention, les bonnes réponses sont alors visibles)</span></label>
+        </div>
         <div class="form-check mb-4">
             <input class="form-check-input" type="checkbox" name="toleranceAccents" value="true" id="ta" th:checked="${evaluation.toleranceAccents}">
             <label class="form-check-label" for="ta">Tolérance accents : une erreur d'accent seule vaut la moitié des points</label>

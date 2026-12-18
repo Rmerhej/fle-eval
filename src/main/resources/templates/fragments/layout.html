@@ -21,6 +21,7 @@
             </ul>
             <ul class="navbar-nav me-auto" sec:authorize="hasRole('APPRENANT')">
                 <li class="nav-item"><a class="nav-link" th:href="@{/apprenant}">Mes évaluations</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/apprenant/bilan}">Mon bilan</a></li>
             </ul>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="d-flex align-items-center gap-2">
                 <span class="navbar-text text-white-50 small" sec:authentication="name"></span>

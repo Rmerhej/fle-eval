@@ -5,17 +5,24 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main class="container pb-5" style="max-width: 900px">
     <div th:if="${apercu}" class="alert alert-info">Aperçu : c'est ce que verront les apprenants. Les réponses ne sont pas enregistrées.</div>
+    <div th:if="${entrainement}" class="alert alert-info">
+        <strong>Mode entraînement.</strong> Répondez à une question, puis cliquez sur « Vérifier » : vous voyez tout de suite la correction et l'explication.
+        Rien n'est noté ni enregistré.
+    </div>
 
     <div class="sticky-top bg-body py-2 mb-3 border-bottom d-flex justify-content-between align-items-center" style="top: 0">
         <h1 class="h4 mb-0" th:text="${evaluation.titre}"></h1>
+        <span id="score-entrainement" class="badge text-bg-primary fs-6" th:if="${entrainement}">0 / 0</span>
         <span id="chrono" class="badge text-bg-dark fs-6" th:if="${secondesRestantes != null}"
               th:attr="data-restant=${secondesRestantes}">--:--</span>
     </div>
     <p class="pre text-muted" th:if="${evaluation.description}" th:text="${evaluation.description}"></p>
 
     <form id="formulaire" method="post" autocomplete="off" spellcheck="false"
-          th:action="${apercu} ? '#' : @{/apprenant/tentatives/{id}(id=${tentative.id})}"
-          th:attr="data-cle=${apercu} ? 'apercu' : 'tentative-' + ${tentative.id}">
+          th:action="${apercu == true or entrainement == true} ? '#' : @{/apprenant/tentatives/{id}(id=${tentative.id})}"
+          th:attr="data-cle=${apercu} ? 'apercu' : (${entrainement} ? 'entrainement-' + ${evaluation.id} : 'tentative-' + ${tentative.id}),
+                   data-verifier=${entrainement} ? @{/apprenant/evaluations/{id}/entrainement/(id=${evaluation.id})} : null">
+        <input type="hidden" th:if="${entrainement}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
         <section class="card mb-4 exercice" th:each="ex,s : ${evaluation.exercices}">
             <div class="card-header">
@@ -33,7 +40,8 @@
                     <div class="small text-muted ecoutes" th:if="${ex.ecoutesMax}"></div>
                 </div>
 
-                <div class="item mb-4" th:each="item,si : ${ex.items}" th:with="t=${ex.type.name()},n='r_' + ${item.id}">
+                <div class="item mb-4" th:each="item,si : ${ex.items}" th:with="t=${ex.type.name()},n='r_' + ${item.id}"
+                     th:attr="data-item=${item.id}">
 
                     <!-- Texte à trous -->
                     <p th:if="${t == 'TEXTE_A_TROUS'}" class="lh-lg fs-5">
@@ -125,11 +133,15 @@
                         <textarea class="form-control fs-5 compte-mots" rows="7" th:name="${n}" th:id="${n}"></textarea>
                         <div class="small text-muted text-end nb-mots">0 mot</div>
                     </div>
+                    <div th:if="${entrainement}" class="mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary verifier">Vérifier</button>
+                        <div class="retour mt-2"></div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <div class="text-center mb-5" th:unless="${apercu}">
+        <div class="text-center mb-5" th:unless="${apercu == true or entrainement == true}">
             <button class="btn btn-success btn-lg px-5" id="envoyer">J'ai terminé, envoyer mes réponses</button>
         </div>
     </form>

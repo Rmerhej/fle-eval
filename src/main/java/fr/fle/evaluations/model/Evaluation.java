@@ -39,6 +39,9 @@ public class Evaluation {
     /** Montrer la correction détaillée à l'apprenant après envoi. */
     private boolean afficherCorrection = true;
 
+    /** Mode entraînement : l'apprenant peut s'exercer question par question (non noté, correction immédiate). */
+    private boolean entrainementAutorise = false;
+
     /** Erreur d'accent seulement = moitié des points au lieu de zéro. */
     private boolean toleranceAccents = true;
 
