@@ -51,6 +51,7 @@
                             <div><span class="small text-muted">Votre réponse : </span>
                                 <span class="pre fw-semibold" th:text="${#strings.isEmpty(r.valeur)} ? '(vide)' : (${ex.type.name() == 'TEXTE_A_TROUS'} ? ${@vue.uneLigne(r.valeur)} : ${r.valeur})"></span></div>
                             <div class="small pre mt-1" th:text="${r.correction}"></div>
+                            <div class="explication small mt-2 pre" th:if="${r.item.explication}" th:text="${r.item.explication}"></div>
                             <div class="small mt-1 text-primary pre" th:if="${r.commentaireFormateur}" th:text="'Commentaire du formateur : ' + ${r.commentaireFormateur}"></div>
                         </div>
                         <div class="text-nowrap fw-semibold" th:text="${r.enAttente} ? '? / ' + ${@vue.note(r.pointsMax)} : ${@vue.note(r.points)} + ' / ' + ${@vue.note(r.pointsMax)}"></div>

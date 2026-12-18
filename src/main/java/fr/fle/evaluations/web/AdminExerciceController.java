@@ -113,6 +113,7 @@ public class AdminExerciceController {
                                   @RequestParam(required = false) String enonce,
                                   @RequestParam(required = false) String options,
                                   @RequestParam(required = false) String reponseAttendue,
+                                  @RequestParam(required = false) String explication,
                                   @RequestParam(defaultValue = "1") double points,
                                   @RequestParam(defaultValue = "0") int ordre,
                                   @RequestParam(required = false) MultipartFile fichierAudio,
@@ -132,6 +133,7 @@ public class AdminExerciceController {
         item.setEnonce(vide(enonce));
         item.setOptions(vide(options));
         item.setReponseAttendue(vide(reponseAttendue));
+        item.setExplication(vide(explication));
         item.setPoints(points > 0 ? points : 1);
         item.setOrdre(ordre > 0 ? ordre : ex.getItems().size());
         try {

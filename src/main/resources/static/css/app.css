@@ -8,3 +8,5 @@ body.passage { padding-bottom: 5rem; }
 #chrono.urgent { background: #dc3545 !important; }
 @media print { nav, .clavier, form button { display: none !important; } }
 .image-nom { max-height: 180px; background: #f8f9fa; padding: .5rem; }
+.explication { background: #eef6ff; border-left: 3px solid #0d6efd; padding: .35rem .6rem; border-radius: .25rem; }
+.explication::before { content: "💡 "; }

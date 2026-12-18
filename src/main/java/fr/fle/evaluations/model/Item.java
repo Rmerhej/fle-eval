@@ -33,6 +33,10 @@ public class Item {
     /** Audio propre à l'item (dictée phrase par phrase). */
     private String audio;
 
+    /** Explication pédagogique montrée avec la correction (règle, astuce, traduction…). */
+    @Column(columnDefinition = "TEXT")
+    private String explication;
+
     /** Image de l'item (exercice « image → écrire le nom »). */
     private String image;
 
