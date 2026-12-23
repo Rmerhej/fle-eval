@@ -7,7 +7,7 @@ COPY src ./src
 RUN mvn -q -B package -DskipTests
 
 # --- Exécution ---
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 ENV TZ=Europe/Paris
 RUN groupadd --system app && useradd --system --gid app app \
     && mkdir -p /data/media && chown -R app:app /data
