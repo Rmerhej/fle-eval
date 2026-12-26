@@ -91,4 +91,4 @@ Données persistantes : volumes Docker `db-data` (MySQL) et `media` (audios). Sa
 - Mode « entraînement » (correction immédiate question par question, sans note enregistrée).
 
 ## Crédits
-Illustrations des modèles en images (A1 vocabulaire, Restauration, Au magasin, Les transports) : [Twemoji](https://github.com/jdecked/twemoji), CC BY 4.0 (voir `src/main/resources/modeles/images/LICENCE.txt`).
+Illustrations des modèles en images (A1 vocabulaire, Restauration, Au magasin, Les transports, Eval-G-1) : [Twemoji](https://github.com/jdecked/twemoji), CC BY 4.0 (voir `src/main/resources/modeles/images/LICENCE.txt`).
