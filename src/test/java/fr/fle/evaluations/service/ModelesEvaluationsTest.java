@@ -65,10 +65,10 @@ class ModelesEvaluationsTest {
     }
 
     @Test
-    void magasinEtTransports_coherents(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
+    void magasinTransportsEtEvalG1_coherents(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
         StockageService stockage = new StockageService(dossier.toString());
         ModelesEvaluations modeles = new ModelesEvaluations(null, stockage);
-        for (Evaluation e : List.of(modeles.magasin(), modeles.transports())) {
+        for (Evaluation e : List.of(modeles.magasin(), modeles.transports(), modeles.evalG1())) {
             for (Exercice ex : e.getExercices()) {
                 for (Item i : ex.getItems()) {
                     assertThat(i.getExplication()).as(e.getTitre() + " / " + ex.getConsigne()).isNotBlank();
@@ -84,7 +84,7 @@ class ModelesEvaluationsTest {
         }
         // Remettre dans l'ordre : les mots proposés suffisent à reconstituer la phrase.
         var vue = new fr.fle.evaluations.web.Vue();
-        for (Evaluation e : List.of(modeles.magasin(), modeles.transports()))
+        for (Evaluation e : List.of(modeles.magasin(), modeles.transports(), modeles.evalG1()))
             for (Exercice ex : e.getExercices())
                 if (ex.getType() == TypeExercice.REMETTRE_EN_ORDRE)
                     for (Item i : ex.getItems()) {
@@ -92,6 +92,18 @@ class ModelesEvaluationsTest {
                         String phrase = String.join(" ", vue.motsMelanges(i));
                         assertThat(phrase.split(" ")).containsExactlyInAnyOrder(i.getReponseAttendue().split(" "));
                     }
+    }
+
+    @Test
+    void evalG1_couvreLesTreizeThemes(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
+        Evaluation e = new ModelesEvaluations(null, new StockageService(dossier.toString())).evalG1();
+        assertThat(e.getTitre()).isEqualTo("Eval-G-1");
+        assertThat(e.getExercices().stream().map(Exercice::getNotion).distinct()).containsExactly(
+                "Le genre (masculin / féminin)", "Le nombre (singulier / pluriel)",
+                "Les groupes des verbes", "La conjugaison au présent", "Les adjectifs possessifs",
+                "Les pronoms personnels", "Les verbes être et avoir", "L'ordre des mots dans la phrase",
+                "Le verbe aller", "Les directions", "Les parties du corps", "Les repères temporels",
+                "Les jours de la semaine", "Les mois de l'année");
     }
 
     @Test

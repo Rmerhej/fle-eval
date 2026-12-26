@@ -23,6 +23,7 @@ public class ModelesEvaluations {
     static final String TITRE_RESTAURATION = "Restauration – Le vocabulaire du restaurant en images";
     static final String TITRE_MAGASIN = "Au magasin – Faire ses courses (A1)";
     static final String TITRE_TRANSPORTS = "Les transports – Se déplacer en ville (A1)";
+    static final String TITRE_EVAL_G_1 = "Eval-G-1";
 
     private final EvaluationRepository evaluations;
     private final StockageService stockage;
@@ -50,6 +51,7 @@ public class ModelesEvaluations {
         m.put("restauration", new Modele(TITRE_RESTAURATION, this::restauration));
         m.put("magasin", new Modele(TITRE_MAGASIN, this::magasin));
         m.put("transports", new Modele(TITRE_TRANSPORTS, this::transports));
+        m.put("eval-g-1", new Modele(TITRE_EVAL_G_1, this::evalG1));
         return m;
     }
 
@@ -375,6 +377,158 @@ public class ModelesEvaluations {
                 .reponse(null, "Je prends le bus tous les matins.", 1).expl("Sujet + verbe + complément + moment.")
                 .reponse(null, "À quelle heure part le train ?", 1).expl("Après « à quelle heure », le verbe vient avant le sujet : part le train.")
                 .reponse(null, "Un aller simple pour Paris, s'il vous plaît.", 1).expl("Phrase utile au guichet.");
+        return e;
+    }
+
+    /**
+     * Eval-G-1 : évaluation générale A1 (grammaire et vocabulaire de base, 13 thèmes).
+     * Pas d'encadré « À retenir » pendant l'épreuve : les règles sont données avec la correction.
+     */
+    Evaluation evalG1() {
+        Evaluation e = new Evaluation();
+        e.setTitre(TITRE_EVAL_G_1);
+        e.setDescription("""
+                Évaluation générale de français, niveau A1 : grammaire et vocabulaire de base.
+                Lisez bien chaque consigne. Pour les accents, utilisez le clavier en bas de l'écran.
+                Après l'envoi, chaque réponse est corrigée et expliquée (💡).
+                Vous avez 60 minutes. Bon courage ! Illustrations : Twemoji (CC BY 4.0).""");
+        e.setNiveau(Niveau.A1);
+        e.setDureeMinutes(60);
+        e.setTentativesMax(2);
+        e.setAfficherCorrection(true);
+        e.setToleranceAccents(true);
+
+        // 1. Le genre
+        new Ex(e, "Le genre (masculin / féminin)", TypeExercice.QCM, Competence.GRAMMAIRE, "Le genre. Choisissez « un » ou « une ».")
+                .qcm("___ chaise", "un\n* une").expl("« chaise » est féminin : une chaise, la chaise.")
+                .qcm("___ bureau", "* un\nune").expl("« bureau » est masculin. Beaucoup de noms en -eau sont masculins : un bureau, un gâteau.")
+                .qcm("___ station", "un\n* une").expl("Les noms en -tion sont féminins : une station, une question.");
+        new Ex(e, "Le genre (masculin / féminin)", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "Le genre. Écrivez le mot au féminin.")
+                .item("Il est petit. → Elle est [petite].", 1).expl("En général, on ajoute -e au féminin : petit → petite.")
+                .item("C'est un vendeur. → C'est une [vendeuse].", 1).expl("Souvent, -eur devient -euse : vendeur → vendeuse.")
+                .item("Il est italien. → Elle est [italienne].", 1).expl("-ien devient -ienne : italien → italienne.");
+
+        // 2. Le nombre
+        new Ex(e, "Le nombre (singulier / pluriel)", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "Le nombre. Écrivez le mot au pluriel.")
+                .item("une table → des [tables]", 1).expl("En général, on ajoute -s au pluriel : des tables.")
+                .item("un gâteau → des [gâteaux]", 1).expl("Les noms en -eau prennent un -x : des gâteaux.")
+                .item("un animal → des [animaux]", 1).expl("Souvent, -al devient -aux : un animal, des animaux.")
+                .item("un bus → des [bus]", 1).expl("Un nom qui finit par -s ne change pas au pluriel : un bus, des bus.")
+                .item("Il est grand. → Ils sont [grands].", 1).expl("L'adjectif s'accorde aussi : ils sont grands.");
+
+        // 3. Les verbes et leurs groupes
+        new Ex(e, "Les groupes des verbes", TypeExercice.QCM, Competence.GRAMMAIRE, "Les groupes des verbes. À quel groupe appartient le verbe ?")
+                .qcm("habiter", "* 1er groupe\n2e groupe\n3e groupe").expl("Les verbes en -er sont du 1er groupe (sauf « aller »).")
+                .qcm("finir", "1er groupe\n* 2e groupe\n3e groupe").expl("nous finissons : verbe en -ir avec -iss- → 2e groupe.")
+                .qcm("prendre", "1er groupe\n2e groupe\n* 3e groupe").expl("Les verbes en -re sont du 3e groupe.")
+                .qcm("partir", "1er groupe\n2e groupe\n* 3e groupe").expl("nous partons (pas de -iss-) : « partir » est du 3e groupe.")
+                .qcm("aller", "1er groupe\n2e groupe\n* 3e groupe").expl("Attention : « aller » finit par -er, mais il est irrégulier → 3e groupe.");
+        new Ex(e, "La conjugaison au présent", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "Les verbes au présent. Conjuguez le verbe entre parenthèses.")
+                .item("Nous [parlons] français. (parler)", 1).expl("1er groupe, avec nous : -ons → nous parlons.")
+                .item("Tu [travailles] à Paris ? (travailler)", 1).expl("1er groupe, avec tu : -es → tu travailles.")
+                .item("Ils [finissent] à 17 heures. (finir)", 1).expl("2e groupe, avec ils : -issent → ils finissent.")
+                .item("Vous [choisissez] un dessert ? (choisir)", 1).expl("2e groupe, avec vous : -issez → vous choisissez.")
+                .item("Elle [prend] le train. (prendre)", 1).expl("3e groupe : je prends, tu prends, elle prend (sans -s).");
+
+        // 4. Les adjectifs possessifs
+        new Ex(e, "Les adjectifs possessifs", TypeExercice.QCM, Competence.GRAMMAIRE, "Les adjectifs possessifs. Choisissez le bon mot.")
+                .qcm("J'ai un frère. ___ frère s'appelle Karim.", "* Mon\nMa\nMes").expl("« frère » est masculin singulier : mon frère.")
+                .qcm("Tu as une fille ? Comment s'appelle ___ fille ?", "ton\n* ta\ntes").expl("« fille » est féminin singulier : ta fille.")
+                .qcm("Je vous présente Anna : c'est ___ amie. (à moi)", "* mon\nma\nmes").expl("Devant une voyelle, on dit « mon » même au féminin : mon amie.")
+                .qcm("Léa cherche ___ lunettes. (à elle)", "son\nsa\n* ses").expl("« lunettes » est au pluriel : ses lunettes.")
+                .qcm("Nous aimons ___ quartier. (à nous)", "* notre\nnos\nleurs").expl("« quartier » est au singulier : notre quartier.");
+
+        // 5. Les pronoms personnels
+        new Ex(e, "Les pronoms personnels", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Les pronoms personnels. Complétez avec : je, tu, elle, nous, ils ou toi.")
+                .item("Marie est fatiguée. [Elle] reste à la maison.", 1).expl("Marie → elle.")
+                .item("Mes frères sont cuisiniers. [Ils] travaillent au restaurant.", 1).expl("Mes frères → ils (masculin pluriel).")
+                .item("Paul et moi, [nous] habitons à Lille.", 1).expl("Paul et moi = nous. Le verbe finit par -ons.")
+                .item("Bonjour, [je] suis le nouveau voisin.", 1).expl("« suis » se conjugue avec je : je suis.")
+                .item("[Tu] as quel âge ?", 1).expl("« as » (verbe avoir) se conjugue avec tu : tu as.")
+                .item("Moi, je m'appelle Ali. Et [toi], comment tu t'appelles ?", 1).expl("Pour insister : moi, je… / toi, tu…");
+
+        // 6. Être et avoir
+        new Ex(e, "Les verbes être et avoir", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Être ou avoir ? Complétez avec le bon verbe au présent.")
+                .item("Vous [êtes] marié ?", 1).expl("Être marié → vous êtes.")
+                .item("J'[ai] deux enfants.", 1).expl("Avoir des enfants → j'ai.")
+                .item("Il [a] 35 ans.", 1).expl("Pour l'âge, on utilise « avoir » : il a 35 ans.")
+                .item("Nous [sommes] en France.", 1).expl("Être + lieu → nous sommes.")
+                .item("Les enfants [ont] faim.", 1).expl("On dit « avoir faim » : ils ont faim.")
+                .item("Mes voisins [sont] gentils.", 1).expl("Être + adjectif → ils sont.");
+
+        // 7. La phrase simple
+        new Ex(e, "L'ordre des mots dans la phrase", TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE,
+                "La phrase simple. Remettez les mots dans l'ordre.")
+                .reponse(null, "Mon frère est très grand.", 1).expl("Sujet (mon frère) + verbe (est) + adjectif.")
+                .reponse(null, "Ma fille mange une pomme rouge.", 1).expl("Sujet + verbe + complément. La couleur se place après le nom : une pomme rouge.")
+                .reponse(null, "Je ne comprends pas.", 1).expl("Négation : ne + verbe + pas.")
+                .reponse(null, "Où habite ta sœur ?", 1).expl("Question : où + verbe + sujet ?");
+
+        // 8. Le verbe aller
+        new Ex(e, "Le verbe aller", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "Complétez avec le verbe aller au présent.")
+                .item("Je [vais] à la boulangerie.", 1).expl("je vais")
+                .item("Tu [vas] au travail en bus ?", 1).expl("tu vas (avec un -s).")
+                .item("Ma mère [va] chez le médecin.", 1).expl("Ma mère = elle → elle va.")
+                .item("Nous [allons] au parc.", 1).expl("nous allons")
+                .item("Comment [allez]-vous ?", 1).expl("vous allez → Comment allez-vous ?")
+                .item("Les enfants [vont] à l'école.", 1).expl("Les enfants = ils → ils vont.");
+
+        // 9. Les directions
+        new Ex(e, "Les directions", TypeExercice.QCM, Competence.VOCABULAIRE, "Les directions. Choisissez la bonne réponse.")
+                .qcm("Le contraire de « à gauche », c'est :", "* à droite\ntout droit\nderrière").expl("à gauche ← → à droite")
+                .qcm("Je ne tourne pas, je continue :", "* tout droit\nà gauche\nà droite").expl("« Tout droit » = sans tourner.")
+                .qcm("Prenez la première ___ à gauche.", "* rue\nmaison\nvoiture").expl("On dit : « Prenez la première rue à gauche. »")
+                .qcm("Pour aller de l'autre côté de la rue, il faut :", "* traverser la rue\nmonter la rue\nsuivre la rue").expl("Traverser = aller de l'autre côté.");
+        Ex itineraire = new Ex(e, "Les directions", TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
+                "Lisez le dialogue. Puis répondez : vrai ou faux ?");
+        itineraire.ex.setSupport("""
+                — Pardon madame, où est la pharmacie, s'il vous plaît ?
+                — Allez tout droit jusqu'au feu. Puis tournez à gauche.
+                — D'accord, à gauche au feu.
+                — Oui. La pharmacie est à côté de la banque, en face de la poste.
+                — C'est loin ?
+                — Non, c'est à cinq minutes à pied.""");
+        itineraire
+                .reponse("Au feu, il faut tourner à droite.", "faux", 1).expl("« Puis tournez à gauche. »")
+                .reponse("La pharmacie est à côté de la banque.", "vrai", 1).expl("« La pharmacie est à côté de la banque. »")
+                .reponse("La pharmacie est loin.", "faux", 1).expl("« C'est à cinq minutes à pied » : c'est près.");
+
+        // 10. Les parties du corps
+        new Ex(e, "Les parties du corps", TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE,
+                "Les parties du corps. Écrivez le nom avec « un » ou « une ».")
+                .image(image("main"), "une main|la main").expl("une main, deux mains. Attention : « main » est féminin.")
+                .image(image("nez"), "un nez|le nez").expl("un nez : le -z ne se prononce pas.")
+                .image(image("oreille"), "une oreille|l'oreille").expl("une oreille, deux oreilles. On écoute avec les oreilles.")
+                .image(image("oeil"), "un œil|un oeil|l'œil|l'oeil").expl("un œil, deux yeux : le pluriel est irrégulier.")
+                .image(image("bouche"), "une bouche|la bouche").expl("On parle et on mange avec la bouche.")
+                .image(image("bras"), "un bras|le bras").expl("un bras, deux bras : le mot finit toujours par -s.")
+                .image(image("jambe"), "une jambe|la jambe").expl("une jambe, deux jambes.")
+                .image(image("pied"), "un pied|le pied").expl("un pied, deux pieds. On va au travail à pied.");
+
+        // 11. Les repères temporels
+        new Ex(e, "Les repères temporels", TypeExercice.QCM, Competence.VOCABULAIRE, "Les repères temporels. Choisissez le bon mot.")
+                .qcm("___, j'ai travaillé toute la journée.", "* Hier\nDemain\nBientôt").expl("« j'ai travaillé » est au passé : hier.")
+                .qcm("___, je vais aller chez le dentiste.", "* Demain\nHier\nAvant-hier").expl("« je vais aller » parle du futur : demain.")
+                .qcm("Je prends mon petit-déjeuner le ___.", "* matin\nsoir\naprès-midi").expl("Le petit-déjeuner est le premier repas du jour, le matin.")
+                .qcm("Je me lave les mains ___ manger : d'abord les mains, ensuite le repas.", "* avant de\naprès\npendant").expl("D'abord les mains, ensuite le repas : avant de manger.")
+                .qcm("Je travaille ___ 9 heures à 17 heures.", "* de\nen\npendant").expl("de (début) … à (fin) : de 9 heures à 17 heures.");
+
+        // 12. Les jours de la semaine
+        new Ex(e, "Les jours de la semaine", TypeExercice.TEXTE_A_TROUS, Competence.VOCABULAIRE, "Les jours de la semaine. Écrivez le jour.")
+                .item("En France, le premier jour de la semaine est [lundi|le lundi].", 1).expl("lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche")
+                .item("Aujourd'hui, c'est mardi. Demain, c'est [mercredi].", 1).expl("Après mardi, c'est mercredi.")
+                .item("Aujourd'hui, c'est samedi. Hier, c'était [vendredi].", 1).expl("Avant samedi, c'est vendredi.")
+                .item("Le week-end, c'est samedi et [dimanche].", 1).expl("Le week-end = samedi et dimanche.");
+
+        // 13. Les mois de l'année
+        new Ex(e, "Les mois de l'année", TypeExercice.TEXTE_A_TROUS, Competence.VOCABULAIRE, "Les mois de l'année. Écrivez le mois.")
+                .item("janvier – [février] – mars", 1).expl("Février est le deuxième mois. Il a 28 ou 29 jours.")
+                .item("mars – [avril] – mai", 1).expl("Avril est le quatrième mois.")
+                .item("juillet – [août|aout] – septembre", 1).expl("Août est le huitième mois. On peut écrire « août » ou « aout ».")
+                .item("septembre – [octobre] – novembre", 1).expl("Octobre est le dixième mois.")
+                .item("En France, Noël est le 25 [décembre].", 1).expl("Noël est le 25 décembre, le dernier mois de l'année.");
         return e;
     }
 
