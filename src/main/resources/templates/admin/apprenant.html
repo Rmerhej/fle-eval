@@ -21,6 +21,11 @@
             <form class="mt-2" th:action="@{/admin/apprenants/{id}/mot-de-passe(id=${apprenant.id})}" method="post">
                 <button class="btn btn-sm btn-outline-secondary">Générer un nouveau mot de passe</button>
             </form>
+            <form class="mt-4" th:action="@{/admin/apprenants/{id}/supprimer(id=${apprenant.id})}" method="post"
+                  th:data-nom="${apprenant.nomComplet}"
+                  onsubmit="return confirm('Supprimer définitivement le compte de ' + this.dataset.nom + ', ses copies et ses notes ?')">
+                <button class="btn btn-outline-danger">Supprimer l'apprenant et ses copies</button>
+            </form>
         </div>
         <div class="col-lg-8">
             <h2 class="h5">Évaluations passées</h2>

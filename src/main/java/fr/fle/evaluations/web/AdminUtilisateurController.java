@@ -2,6 +2,7 @@ package fr.fle.evaluations.web;
 
 import fr.fle.evaluations.model.Niveau;
 import fr.fle.evaluations.model.Role;
+import fr.fle.evaluations.model.Tentative;
 import fr.fle.evaluations.model.Utilisateur;
 import fr.fle.evaluations.repository.TentativeRepository;
 import fr.fle.evaluations.repository.UtilisateurRepository;
@@ -111,6 +112,18 @@ public class AdminUtilisateurController {
         utilisateurs.save(u);
         ra.addFlashAttribute("succes", "Nouveau mot de passe pour " + u.getIdentifiant() + " : " + mdp);
         return "redirect:/admin/apprenants/" + id;
+    }
+
+    /** Supprime définitivement un apprenant (jamais un administrateur) et toutes ses copies. */
+    @PostMapping("/{id}/supprimer")
+    @Transactional
+    public String supprimer(@PathVariable Long id, RedirectAttributes ra) {
+        Utilisateur u = trouver(id);
+        List<Tentative> copies = tentatives.findByApprenantOrderByDebutDesc(u);
+        tentatives.deleteAll(copies);
+        utilisateurs.delete(u);
+        ra.addFlashAttribute("succes", "Compte supprimé, avec " + copies.size() + " copie(s).");
+        return "redirect:/admin/apprenants";
     }
 
     private Utilisateur creerApprenant(String prenom, String nom, String identifiant, String mdp, Niveau niveau, String groupe) {
