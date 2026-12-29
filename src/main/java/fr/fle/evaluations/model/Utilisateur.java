@@ -45,13 +45,5 @@ public class Utilisateur {
 
     private LocalDateTime creeLe = LocalDateTime.now();
 
-    /** Mot de passe attribué par l'administrateur : à changer à la première connexion (null = non, comptes antérieurs). */
-    private Boolean motDePasseProvisoire;
-
-    public boolean isMotDePasseAChanger() { return Boolean.TRUE.equals(motDePasseProvisoire); }
-
-    /** Compte sans nom : le code est rangé dans « nom », et « prenom » reste vide. */
-    public boolean isSousCode() { return prenom == null || prenom.isBlank(); }
-
-    public String getNomComplet() { return isSousCode() ? nom : prenom + " " + nom; }
+    public String getNomComplet() { return prenom + " " + nom; }
 }

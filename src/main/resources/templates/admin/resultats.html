@@ -22,7 +22,7 @@
             <tbody>
             <tr th:if="${tentatives.isEmpty()}"><td colspan="7" class="text-muted">Personne n'a encore passé cette évaluation.</td></tr>
             <tr th:each="t : ${tentatives}">
-                <td th:text="${t.apprenant.sousCode} ? ${t.apprenant.nom} : ${t.apprenant.nom} + ' ' + ${t.apprenant.prenom}"></td>
+                <td th:text="${t.apprenant.nom} + ' ' + ${t.apprenant.prenom}"></td>
                 <td th:text="${t.apprenant.groupe}"></td>
                 <td th:text="${#temporals.format(t.debut, 'dd/MM/yyyy HH:mm')}"></td>
                 <td><span th:if="${t.terminee}" th:text="${@vue.duree(t.dureeSecondes)}"></span>

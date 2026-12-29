@@ -25,8 +25,6 @@
             </ul>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="d-flex align-items-center gap-2">
                 <span class="navbar-text text-white-50 small" sec:authentication="name"></span>
-                <a class="btn btn-sm btn-outline-light" th:href="@{/mot-de-passe}">Mot de passe</a>
-                <a class="btn btn-sm btn-outline-light" th:href="@{/confidentialite}">Mes données</a>
                 <button class="btn btn-sm btn-outline-light">Se déconnecter</button>
             </form>
         </div>

@@ -96,7 +96,7 @@ public class DonneesInitiales implements ApplicationRunner {
         item(asso, "ouvert", null, "fermé", 1);
 
         Exercice prod = exercice(e, 7, TypeExercice.PRODUCTION_LIBRE, Competence.PRODUCTION_ECRITE,
-                "Présentez-vous en 3 ou 4 phrases (prénom inventé, métier, loisirs). N'écrivez pas votre vrai nom.");
+                "Présentez-vous en 3 ou 4 phrases (nom, pays, métier, loisirs).");
         item(prod, "Votre présentation :", null, null, 4);
 
         evaluations.save(e);
