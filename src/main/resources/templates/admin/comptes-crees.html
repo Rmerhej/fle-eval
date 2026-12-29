@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Comptes créés')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <h1 class="h3 mb-3">Comptes créés</h1>
+    <div class="alert alert-warning">Imprimez cette page maintenant : les mots de passe ne seront plus affichés.
+        Écrivez les noms <strong>à la main</strong> et gardez la feuille en lieu sûr, hors de l'application.</div>
+    <table class="table table-bordered align-middle">
+        <thead><tr><th>Code (identifiant)</th><th>Mot de passe provisoire</th><th style="width: 45%">Nom (à écrire à la main)</th></tr></thead>
+        <tbody><tr th:each="c : ${crees}"><td class="font-monospace" th:text="${c[0]}"></td><td class="font-monospace" th:text="${c[1]}"></td><td></td></tr></tbody>
+    </table>
+    <p class="small text-muted">À la première connexion, l'apprenant choisit son propre mot de passe.</p>
+    <button class="btn btn-outline-secondary d-print-none" onclick="window.print()">Imprimer</button>
+    <a class="btn btn-primary d-print-none" th:href="@{/admin/apprenants}">Retour</a>
+</main>
+</body>
+</html>

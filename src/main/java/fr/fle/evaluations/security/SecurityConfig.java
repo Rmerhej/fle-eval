@@ -1,6 +1,7 @@
 package fr.fle.evaluations.security;
 
 import fr.fle.evaluations.repository.UtilisateurRepository;
+import fr.fle.evaluations.service.BlocageConnexion;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -21,7 +22,7 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/webjars/**", "/css/**", "/js/**", "/favicon.ico", "/login", "/error",
+                .requestMatchers("/webjars/**", "/css/**", "/js/**", "/favicon.ico", "/login", "/error", "/confidentialite",
                         "/actuator/health").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
@@ -36,11 +37,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    UserDetailsService userDetailsService(UtilisateurRepository utilisateurs) {
+    UserDetailsService userDetailsService(UtilisateurRepository utilisateurs, BlocageConnexion blocage) {
         return identifiant -> utilisateurs.findByIdentifiant(identifiant.trim())
                 .filter(u -> u.isActif())
                 .map(u -> User.withUsername(u.getIdentifiant())
                         .password(u.getMotDePasse())
+                        .accountLocked(blocage.estBloque(u))
                         .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + u.getRole().name())))
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException(identifiant));

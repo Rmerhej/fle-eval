@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes données personnelles')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5" style="max-width: 760px">
+    <h1 class="h3 mb-4">Mes données personnelles</h1>
+
+    <h2 class="h5">Qui est responsable ?</h2>
+    <p><span th:unless="${#strings.isEmpty(responsable)}" th:text="${responsable}"></span><mark th:if="${#strings.isEmpty(responsable)}">à compléter</mark><br>Contact : <span th:unless="${#strings.isEmpty(contact)}" th:text="${contact}"></span><mark th:if="${#strings.isEmpty(contact)}">à compléter</mark></p>
+
+    <h2 class="h5">Quelles informations gardons-nous ?</h2>
+    <ul>
+        <li>votre code (ou votre nom, si votre compte est ancien) ;</li>
+        <li>votre niveau et votre groupe ;</li>
+        <li>vos réponses, vos notes, les commentaires du formateur, la date et la durée de vos évaluations ;</li>
+        <li>votre mot de passe, sous une forme que personne ne peut lire.</li>
+    </ul>
+    <p>Le site utilise un seul cookie, nécessaire pour rester connecté. Pendant une évaluation, vos réponses sont aussi gardées
+        dans votre navigateur. Quand vous ouvrez le site, le serveur reçoit l'adresse IP de votre connexion. Il n'y a pas de publicité.</p>
+
+    <h2 class="h5">Pourquoi ?</h2>
+    <p>Pour connaître votre niveau de français et vous aider à progresser. Ces informations ne servent à rien d'autre.
+        Si vous ne voulez pas utiliser le site, parlez-en à votre formateur.</p>
+    <p>Base légale : <span th:unless="${#strings.isEmpty(baseLegale)}" th:text="${baseLegale}"></span><mark th:if="${#strings.isEmpty(baseLegale)}">à compléter</mark></p>
+
+    <h2 class="h5">Qui peut les voir ?</h2>
+    <p>Vous et votre formateur. Le site est installé sur un serveur de la société Oracle.</p>
+
+    <h2 class="h5">Combien de temps ?</h2>
+    <p><span th:unless="${#strings.isEmpty(duree)}" th:text="${duree}"></span><mark th:if="${#strings.isEmpty(duree)}">à compléter</mark><br>Les copies de sauvegarde s'effacent 14 jours plus tard.</p>
+
+    <h2 class="h5">Quels sont vos droits ?</h2>
+    <p>Vous pouvez demander à voir, à corriger ou à effacer vos informations, à en limiter l'utilisation ou à vous y opposer.
+        Parlez à votre formateur ou écrivez au contact ci-dessus.</p>
+    <p>Si vous n'êtes pas d'accord avec la réponse, vous pouvez écrire à la CNIL : <a href="https://www.cnil.fr/fr/plaintes" rel="noreferrer">www.cnil.fr/fr/plaintes</a>.</p>
+    <a class="btn btn-outline-primary" th:href="@{/}">Retour</a>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

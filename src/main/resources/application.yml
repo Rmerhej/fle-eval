@@ -35,6 +35,12 @@ management:
         include: health
 
 app:
+  # Page « Mes données personnelles » : tant qu'une valeur est vide, la page affiche « à compléter ».
+  confidentialite:
+    responsable: ${RGPD_RESPONSABLE:}
+    contact: ${RGPD_CONTACT:}
+    duree: ${RGPD_DUREE:}
+    base-legale: ${RGPD_BASE_LEGALE:}
   stockage: ${APP_STOCKAGE:./data/media}
   demo: ${APP_DEMO:false}
   admin:

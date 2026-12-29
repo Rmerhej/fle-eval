@@ -129,6 +129,7 @@
 
                     <!-- Production libre -->
                     <div th:if="${t == 'PRODUCTION_LIBRE'}">
+                        <p class="small text-muted mb-1">N'écrivez pas votre vrai nom ni votre adresse.</p>
                         <label class="form-label fs-5" th:for="${n}" th:text="${item.enonce}"></label>
                         <textarea class="form-control fs-5 compte-mots" rows="7" th:name="${n}" th:id="${n}"></textarea>
                         <div class="small text-muted text-end nb-mots">0 mot</div>

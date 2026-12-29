@@ -10,8 +10,8 @@
         <div class="col-lg-4">
             <form class="card card-body" th:action="@{/admin/apprenants/{id}/modifier(id=${apprenant.id})}" method="post">
                 <p class="font-monospace small mb-3" th:text="'Identifiant : ' + ${apprenant.identifiant}"></p>
-                <input class="form-control mb-2" name="prenom" th:value="${apprenant.prenom}" required>
-                <input class="form-control mb-2" name="nom" th:value="${apprenant.nom}" required>
+                <input th:unless="${apprenant.sousCode}" class="form-control mb-2" name="prenom" th:value="${apprenant.prenom}" required>
+                <input th:unless="${apprenant.sousCode}" class="form-control mb-2" name="nom" th:value="${apprenant.nom}" required>
                 <select class="form-select mb-2" name="niveau"><option value="">Niveau</option>
                     <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.libelle}" th:selected="${apprenant.niveau == n}"></option></select>
                 <input class="form-control mb-2" name="groupe" th:value="${apprenant.groupe}" placeholder="Groupe">
@@ -20,6 +20,14 @@
             </form>
             <form class="mt-2" th:action="@{/admin/apprenants/{id}/mot-de-passe(id=${apprenant.id})}" method="post">
                 <button class="btn btn-sm btn-outline-secondary">Générer un nouveau mot de passe</button>
+            </form>
+            <form th:unless="${apprenant.sousCode}" class="mt-2" th:action="@{/admin/apprenants/{id}/remplacer-nom(id=${apprenant.id})}" method="post"
+                  onsubmit="return confirm('Effacer définitivement le nom et le remplacer par un code ? L\'identifiant de connexion change aussi. Les notes sont gardées.')">
+                <button class="btn btn-sm btn-outline-secondary">Remplacer le nom par un code</button>
+            </form>
+            <form class="mt-2" th:action="@{/admin/apprenants/{id}/supprimer(id=${apprenant.id})}" method="post"
+                  onsubmit="return confirm('Supprimer définitivement ce compte, ses copies et ses notes ?')">
+                <button class="btn btn-sm btn-outline-danger">Supprimer le compte et ses copies</button>
             </form>
         </div>
         <div class="col-lg-8">

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mot de passe')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5" style="max-width: 480px">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <h1 class="h3 mb-3">Changer mon mot de passe</h1>
+    <div th:if="${obligatoire}" class="alert alert-info">Votre mot de passe est provisoire. Choisissez maintenant votre mot de passe.</div>
+    <form th:action="@{/mot-de-passe}" method="post">
+        <div class="mb-3"><label class="form-label" for="actuel">Mot de passe actuel</label>
+            <input class="form-control form-control-lg" id="actuel" type="password" name="actuel" autocomplete="current-password" required></div>
+        <div class="mb-3"><label class="form-label" for="nouveau">Nouveau mot de passe</label>
+            <input class="form-control form-control-lg" id="nouveau" type="password" name="nouveau" autocomplete="new-password" minlength="8" required aria-describedby="regle">
+            <div class="form-text" id="regle">8 caractères minimum, avec des minuscules (a), des majuscules (A) et des chiffres (1).</div></div>
+        <div class="mb-4"><label class="form-label" for="confirmation">Nouveau mot de passe (encore une fois)</label>
+            <input class="form-control form-control-lg" id="confirmation" type="password" name="confirmation" autocomplete="new-password" minlength="8" required></div>
+        <button class="btn btn-primary btn-lg w-100">Enregistrer</button>
+    </form>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -51,7 +51,10 @@ Normalisation commune : majuscules, espaces, apostrophes typographiques (’ →
 ### Côté formateur
 - Création d'évaluations, aperçu « comme un apprenant », publication, duplication, ouverture/fermeture programmées,
   réservation à un groupe, nombre de passages.
-- Comptes apprenants : création unitaire ou **import en masse** (copier-coller depuis un tableur), identifiants et mots de passe générés.
+- Comptes apprenants : créés par lot **sous un code** (`fle-7k3m`), sans nom ; la liste code ↔ personne reste hors de l'application.
+  Mot de passe provisoire à changer à la première connexion ; compte bloqué 15 minutes après 10 erreurs.
+- Fiche apprenant : remplacer le nom d'un ancien compte par un code, supprimer le compte avec toutes ses copies.
+- Page publique « Mes données personnelles » (`/confidentialite`), à compléter dans `application.yml` (`app.confidentialite`).
 - Résultats : tableau, moyenne, **taux de réussite par question** (repérer les points mal acquis), **export CSV** (Excel),
   copie détaillée de chaque apprenant, ajustement manuel de n'importe quelle note, suppression d'une tentative pour autoriser un nouveau passage.
 
