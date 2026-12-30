@@ -6,12 +6,13 @@
 <main class="container pb-5">
     <div th:replace="~{fragments/layout :: alertes}"></div>
     <nav class="small mb-2"><a th:href="@{/admin/apprenants}">Apprenants</a> / <span th:text="${apprenant.nomComplet}"></span></nav>
+    <p th:if="${apprenant.seance}"><a th:href="@{/admin/seances/{code}(code=${apprenant.seance})}">← Retour à la séance</a></p>
     <div class="row g-4">
         <div class="col-lg-4">
             <form class="card card-body" th:action="@{/admin/apprenants/{id}/modifier(id=${apprenant.id})}" method="post">
                 <p class="font-monospace small mb-3" th:text="'Identifiant : ' + ${apprenant.identifiant}"></p>
-                <input class="form-control mb-2" name="prenom" th:value="${apprenant.prenom}" required>
-                <input class="form-control mb-2" name="nom" th:value="${apprenant.nom}" required>
+                <input class="form-control mb-2" name="prenom" th:if="${apprenant.seance == null}" th:value="${apprenant.prenom}" required>
+                <input class="form-control mb-2" name="nom" th:if="${apprenant.seance == null}" th:value="${apprenant.nom}" required>
                 <select class="form-select mb-2" name="niveau"><option value="">Niveau</option>
                     <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.libelle}" th:selected="${apprenant.niveau == n}"></option></select>
                 <input class="form-control mb-2" name="groupe" th:value="${apprenant.groupe}" placeholder="Groupe">
