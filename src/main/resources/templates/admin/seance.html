@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Séance')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: alertes}"></div>
+    <nav class="small mb-2"><a th:href="@{/admin/apprenants}">Apprenants</a> / Séance</nav>
+    <h1 class="h3 mb-3" th:text="'Séance du ' + ${#temporals.format(seance.creeLe(), 'dd/MM/yyyy à HH:mm')}"></h1>
+
+    <div th:if="${motsDePasse}" class="card border-warning mb-4">
+        <div class="card-header text-bg-warning">Notez ces mots de passe maintenant : ils ne seront plus affichés.</div>
+        <table class="table mb-0">
+            <thead><tr><th>Identifiant</th><th>Mot de passe</th></tr></thead>
+            <tbody><tr th:each="m : ${motsDePasse}">
+                <td class="font-monospace fs-5" th:text="${m.key}"></td><td class="font-monospace fs-5" th:text="${m.value}"></td></tr></tbody>
+        </table>
+    </div>
+    <form th:unless="${motsDePasse}" class="mb-4" th:action="@{/admin/seances/{code}/mots-de-passe(code=${seance.code()})}" method="post"
+          onsubmit="return confirm('Remplacer les mots de passe de toute la séance ? Les anciens ne marcheront plus.')">
+        <button class="btn btn-sm btn-outline-secondary">Générer de nouveaux mots de passe</button>
+    </form>
+
+    <details class="card mb-3" th:each="p : ${participants}" th:open="${!p.bilan().vide}">
+        <summary class="card-header"><strong th:text="${p.compte().nomComplet}"></strong>
+            <span class="small text-muted" th:text="' · ' + ${p.copies().size()} + ' copie(s)'"></span></summary>
+        <div class="card-body">
+            <ul class="list-unstyled" th:unless="${p.copies().isEmpty()}">
+                <li th:each="t : ${p.copies()}" class="mb-1">
+                    <span th:text="${t.evaluation.titre}"></span>
+                    <span th:if="${t.terminee}">: <strong th:text="${#numbers.formatDecimal(t.noteSur20, 1, 1, 'COMMA')} + ' / 20'"></strong>
+                        <a th:href="@{/admin/tentatives/{id}(id=${t.id})}">Voir la copie</a></span>
+                    <span th:unless="${t.terminee}" class="badge text-bg-info">en cours</span>
+                    <span th:if="${t.correctionEnAttente}" class="badge text-bg-warning">à corriger</span>
+                </li>
+            </ul>
+            <div th:replace="~{fragments/bilan :: bilan(${p.bilan()}, false)}"></div>
+        </div>
+    </details>
+
+    <div class="card border-danger mt-4">
+        <div class="card-body">
+            <h2 class="h5">Fin de la séance</h2>
+            <p>Prenez d'abord vos notes sur les points à travailler. La suppression est définitive ; elle n'est jamais automatique.</p>
+            <form th:action="@{/admin/seances/{code}/supprimer(code=${seance.code()})}" method="post"
+                  onsubmit="return confirm('Avez-vous pris vos notes ? Tous les comptes de cette séance et leurs copies seront supprimés définitivement.')">
+                <button class="btn btn-danger" th:text="'Supprimer les comptes de la séance (' + ${participants.size()} + ')'"></button>
+            </form>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

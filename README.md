@@ -52,6 +52,8 @@ Normalisation commune : majuscules, espaces, apostrophes typographiques (’ →
 - Création d'évaluations, aperçu « comme un apprenant », publication, duplication, ouverture/fermeture programmées,
   réservation à un groupe, nombre de passages.
 - Comptes apprenants : création unitaire ou **import en masse** (copier-coller depuis un tableur), identifiants et mots de passe générés.
+- **Séance avec pseudos** : 1 à 5 comptes sans nom créés d'un coup, page de séance avec les bilans, puis suppression
+  de tous les comptes de la séance et de leurs copies par un bouton (jamais automatique).
 - Résultats : tableau, moyenne, **taux de réussite par question** (repérer les points mal acquis), **export CSV** (Excel),
   copie détaillée de chaque apprenant, ajustement manuel de n'importe quelle note, suppression d'une tentative pour autoriser un nouveau passage.
 

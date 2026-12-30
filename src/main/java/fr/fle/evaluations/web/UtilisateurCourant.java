@@ -14,6 +14,6 @@ public class UtilisateurCourant {
 
     public Utilisateur get() {
         Authentication a = SecurityContextHolder.getContext().getAuthentication();
-        return utilisateurs.findByIdentifiant(a.getName()).orElseThrow();
+        return utilisateurs.findByIdentifiant(a.getName()).orElseThrow(CompteSupprimeException::new);
     }
 }

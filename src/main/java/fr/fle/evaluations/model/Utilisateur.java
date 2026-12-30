@@ -41,9 +41,13 @@ public class Utilisateur {
     @Column(length = 80)
     private String groupe;
 
+    /** Code de la séance pour un compte à pseudo (vide = compte habituel). */
+    @Column(length = 40)
+    private String seance;
+
     private boolean actif = true;
 
     private LocalDateTime creeLe = LocalDateTime.now();
 
-    public String getNomComplet() { return prenom + " " + nom; }
+    public String getNomComplet() { return (prenom + " " + nom).trim(); }
 }

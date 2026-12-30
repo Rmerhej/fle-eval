@@ -12,4 +12,6 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
     boolean existsByIdentifiant(String identifiant);
     boolean existsByRole(Role role);
     List<Utilisateur> findByRoleOrderByNomAscPrenomAsc(Role role);
+    List<Utilisateur> findByRoleAndSeanceIsNotNullOrderByIdDesc(Role role);
+    List<Utilisateur> findByRoleAndSeanceOrderByIdAsc(Role role, String seance);
 }

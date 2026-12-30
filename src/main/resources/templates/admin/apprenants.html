@@ -6,6 +6,30 @@
 <main class="container pb-5">
     <div th:replace="~{fragments/layout :: alertes}"></div>
     <h1 class="h3 mb-3">Apprenants</h1>
+    <div class="card mb-4">
+        <div class="card-header">Séance avec pseudos</div>
+        <div class="card-body">
+            <p class="small text-muted mb-2">Crée des comptes sans nom pour une évaluation. À la fin, après avoir pris vos notes,
+                vous supprimez tous les comptes de la séance d'un seul coup.</p>
+            <form class="row g-2 align-items-end" th:action="@{/admin/seances/creer}" method="post">
+                <div class="col-6 col-md-3"><label class="form-label small mb-1" for="seance-nombre">Nombre de comptes</label>
+                    <select class="form-select" id="seance-nombre" name="nombre">
+                        <option th:each="i : ${#numbers.sequence(1, 5)}" th:value="${i}" th:text="${i}"></option></select></div>
+                <div class="col-6 col-md-3"><label class="form-label small mb-1" for="seance-niveau">Niveau</label>
+                    <select class="form-select" id="seance-niveau" name="niveau"><option value="">(facultatif)</option>
+                        <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.libelle}"></option></select></div>
+                <div class="col-md-3"><label class="form-label small mb-1" for="seance-groupe">Groupe</label>
+                    <input class="form-control" id="seance-groupe" name="groupe" maxlength="80" placeholder="(facultatif)"></div>
+                <div class="col-md-3"><button class="btn btn-primary w-100">Créer la séance</button></div>
+            </form>
+            <div th:unless="${seances.isEmpty()}" class="list-group mt-3">
+                <a th:each="s : ${seances}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                   th:href="@{/admin/seances/{code}(code=${s.code()})}">
+                    <span th:text="'Séance du ' + ${#temporals.format(s.creeLe(), 'dd/MM/yyyy à HH:mm')}"></span>
+                    <span class="badge text-bg-secondary" th:text="${s.comptes().size()} + ' compte(s)'"></span></a>
+            </div>
+        </div>
+    </div>
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="table-responsive">
@@ -15,6 +39,7 @@
                     <tr th:if="${apprenants.isEmpty()}"><td colspan="5" class="text-muted">Aucun apprenant.</td></tr>
                     <tr th:each="a : ${apprenants}" th:classappend="${!a.actif} ? 'text-muted'">
                         <td><a th:href="@{/admin/apprenants/{id}(id=${a.id})}" th:text="${a.nom} + ' ' + ${a.prenom}"></a>
+                            <span th:if="${a.seance}" class="badge text-bg-info">séance</span>
                             <span th:unless="${a.actif}" class="badge text-bg-light border">désactivé</span></td>
                         <td class="font-monospace small" th:text="${a.identifiant}"></td>
                         <td th:text="${a.niveau?.libelle}"></td>

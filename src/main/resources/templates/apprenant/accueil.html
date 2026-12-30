@@ -5,7 +5,7 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main class="container pb-5" style="max-width: 900px">
     <div th:replace="~{fragments/layout :: alertes}"></div>
-    <h1 class="h3 mb-4" th:text="'Bonjour ' + ${moi.prenom} + ' !'"></h1>
+    <h1 class="h3 mb-4" th:text="'Bonjour ' + (${moi.prenom.isEmpty()} ? ${moi.nomComplet} : ${moi.prenom}) + ' !'"></h1>
 
     <h2 class="h5">Évaluations à passer</h2>
     <div th:if="${disponibles.isEmpty()}" class="text-muted border rounded p-4 text-center mb-4">Aucune évaluation disponible pour le moment.</div>
