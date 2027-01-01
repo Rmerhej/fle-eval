@@ -68,11 +68,12 @@ class ModelesEvaluationsTest {
     void magasinTransportsEtEvalG1_coherents(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
         StockageService stockage = new StockageService(dossier.toString());
         ModelesEvaluations modeles = new ModelesEvaluations(null, stockage);
-        for (Evaluation e : List.of(modeles.magasin(), modeles.transports(), modeles.evalG1())) {
+        for (Evaluation e : List.of(modeles.magasin(), modeles.transports(), modeles.evalG1(), modeles.depart2027())) {
             for (Exercice ex : e.getExercices()) {
                 for (Item i : ex.getItems()) {
                     assertThat(i.getExplication()).as(e.getTitre() + " / " + ex.getConsigne()).isNotBlank();
                     if (i.getImage() != null) assertThat(java.nio.file.Files.size(stockage.chemin(i.getImage()))).isPositive();
+                    if (ex.getType() == TypeExercice.PRODUCTION_LIBRE) continue;
                     List<String> bonnes = bonnesReponses(ex.getType(), i);
                     assertThat(correction.corriger(i, ex.getType(), bonnes, false).points())
                             .as(e.getTitre() + " / " + ex.getConsigne() + " / " + i.getEnonce()).isEqualTo(i.getPoints());
@@ -84,7 +85,7 @@ class ModelesEvaluationsTest {
         }
         // Remettre dans l'ordre : les mots proposés suffisent à reconstituer la phrase.
         var vue = new fr.fle.evaluations.web.Vue();
-        for (Evaluation e : List.of(modeles.magasin(), modeles.transports(), modeles.evalG1()))
+        for (Evaluation e : List.of(modeles.magasin(), modeles.transports(), modeles.evalG1(), modeles.depart2027()))
             for (Exercice ex : e.getExercices())
                 if (ex.getType() == TypeExercice.REMETTRE_EN_ORDRE)
                     for (Item i : ex.getItems()) {
@@ -104,6 +105,23 @@ class ModelesEvaluationsTest {
                 "Les pronoms personnels", "Les verbes être et avoir", "L'ordre des mots dans la phrase",
                 "Le verbe aller", "Les directions", "Les parties du corps", "Les repères temporels",
                 "Les jours de la semaine", "Les mois de l'année");
+    }
+
+    @Test
+    void depart2027_couvreLesDixSeptCours(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dossier) throws Exception {
+        Evaluation e = new ModelesEvaluations(null, new StockageService(dossier.toString())).depart2027();
+        var questionsParNotion = e.getExercices().stream().collect(java.util.stream.Collectors.groupingBy(
+                Exercice::getNotion, java.util.stream.Collectors.summingInt(x -> x.getItems().size())));
+        for (int n = 1; n <= 17; n++) {
+            String cours = "Cours " + n + " :";
+            assertThat(questionsParNotion.keySet()).as(cours).anyMatch(k -> k.startsWith(cours));
+        }
+        // Au moins 5 questions par cours : une erreur isolée laisse la notion « acquise » (80 %).
+        assertThat(questionsParNotion).allSatisfy((notion, nb) -> {
+            if (notion.startsWith("Cours")) assertThat(nb).as(notion).isGreaterThanOrEqualTo(5);
+        });
+        assertThat(e.getDureeMinutes()).isNull();
+        assertThat(e.getTentativesMax()).isEqualTo(1);
     }
 
     @Test
