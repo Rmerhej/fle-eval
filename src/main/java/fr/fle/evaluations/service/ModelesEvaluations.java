@@ -24,6 +24,7 @@ public class ModelesEvaluations {
     static final String TITRE_MAGASIN = "Au magasin – Faire ses courses (A1)";
     static final String TITRE_TRANSPORTS = "Les transports – Se déplacer en ville (A1)";
     static final String TITRE_EVAL_G_1 = "Eval-G-1";
+    static final String TITRE_DEPART_2027 = "Évaluation de départ 2027";
 
     private final EvaluationRepository evaluations;
     private final StockageService stockage;
@@ -52,6 +53,7 @@ public class ModelesEvaluations {
         m.put("magasin", new Modele(TITRE_MAGASIN, this::magasin));
         m.put("transports", new Modele(TITRE_TRANSPORTS, this::transports));
         m.put("eval-g-1", new Modele(TITRE_EVAL_G_1, this::evalG1));
+        m.put("depart-2027", new Modele(TITRE_DEPART_2027, this::depart2027));
         return m;
     }
 
@@ -529,6 +531,264 @@ public class ModelesEvaluations {
                 .item("juillet – [août|aout] – septembre", 1).expl("Août est le huitième mois. On peut écrire « août » ou « aout ».")
                 .item("septembre – [octobre] – novembre", 1).expl("Octobre est le dixième mois.")
                 .item("En France, Noël est le 25 [décembre].", 1).expl("Noël est le 25 décembre, le dernier mois de l'année.");
+        return e;
+    }
+
+    /**
+     * Évaluation de départ 2027 : diagnostic sur les 17 cours suivis en 2026 (une notion par cours, pour que
+     * le bilan de l'apprenant se lise cours par cours), puis quelques points pas encore vus et deux textes à écrire.
+     * Ni limite de temps ni « À retenir » : on mesure ce que l'apprenant sait faire seul.
+     */
+    Evaluation depart2027() {
+        Evaluation e = new Evaluation();
+        e.setTitre(TITRE_DEPART_2027);
+        e.setDescription("""
+                Cette évaluation montre ce que vous savez déjà et ce que nous allons travailler en 2027.
+                Ce n'est pas un examen. Répondez seul, sans dictionnaire ni traducteur.
+                Vous ne savez pas ? Laissez la réponse vide et continuez.
+                Il n'y a pas de limite de temps (environ 1 h 30). Vous pouvez faire une pause.
+                Pour les accents, utilisez le clavier en bas de l'écran. Illustrations : Twemoji (CC BY 4.0).""");
+        e.setNiveau(Niveau.A1);
+        e.setTentativesMax(1);
+        e.setAfficherCorrection(true);
+        e.setToleranceAccents(true);
+
+        // Cours 1
+        String phrase = "Cours 1 : La phrase simple";
+        new Ex(e, phrase, TypeExercice.REMETTRE_EN_ORDRE, Competence.GRAMMAIRE, "La phrase simple. Remettez les mots dans l'ordre.")
+                .reponse(null, "Ma voisine travaille dans un restaurant.", 1).expl("Sujet (ma voisine) + verbe (travaille) + lieu.")
+                .reponse(null, "Nous avons une voiture rouge.", 1).expl("La couleur se place après le nom : une voiture rouge.")
+                .reponse(null, "Où est la station de métro ?", 1).expl("Question : où + verbe + sujet ?");
+        new Ex(e, phrase, TypeExercice.QCM, Competence.GRAMMAIRE, "La phrase simple. Quelle phrase est correcte ?")
+                .qcm("Pour parler du temps :", "* Il fait froid aujourd'hui.\nFait froid aujourd'hui.\nAujourd'hui froid.")
+                .expl("En français, la phrase a toujours un sujet et un verbe : il fait froid.")
+                .qcm("Pour parler de Léa :", "* Léa est très gentille.\nLéa très gentille.\nLéa gentille est très.")
+                .expl("Il faut le verbe « être » entre le nom et l'adjectif : Léa est gentille.");
+
+        // Cours 2
+        new Ex(e, "Cours 2 : Les pronoms personnels", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Les pronoms personnels. Complétez avec : elles, ils, moi, nous ou vous.")
+                .item("Mes collègues et moi, [nous] travaillons le samedi.", 1).expl("Mes collègues et moi = nous.")
+                .item("Sara et Julie sont en vacances. [Elles] rentrent lundi.", 1).expl("Deux femmes → elles.")
+                .item("Paul et Anna ont un bébé. [Ils] sont contents.", 1).expl("Un homme et une femme → ils.")
+                .item("Toi et Marc, [vous] arrivez à quelle heure ?", 1).expl("Toi et Marc = vous.")
+                .item("Il est fatigué, mais [moi], je suis en forme.", 1).expl("Pour insister : moi, je…");
+
+        // Cours 3
+        String genreNombre = "Cours 3 : Genre et nombre des noms";
+        new Ex(e, genreNombre, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "Le genre. Écrivez « un » ou « une ».")
+                .item("[une] maison", 1).expl("« maison » est féminin : une maison.")
+                .item("[un] problème", 1).expl("« problème » finit par -e, mais il est masculin : un problème.")
+                .item("[une] addition", 1).expl("Les noms en -tion sont féminins : une addition.");
+        new Ex(e, genreNombre, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE, "Le nombre. Écrivez le mot au pluriel.")
+                .item("une fourchette → des [fourchettes]", 1).expl("En général, on ajoute -s au pluriel.")
+                .item("un couteau → des [couteaux]", 1).expl("Les noms en -eau prennent un -x : des couteaux.")
+                .item("un journal → des [journaux]", 1).expl("Souvent, -al devient -aux : des journaux.");
+
+        // Cours 4
+        new Ex(e, "Cours 4 : Les adjectifs possessifs", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Les adjectifs possessifs. Complétez avec : mon, ma, mes, ton, ta, tes, son, sa, ses, notre, nos, votre, vos, leur ou leurs.")
+                .item("J'ai une sœur. [Ma] sœur s'appelle Lina.", 1).expl("À moi + féminin singulier : ma sœur.")
+                .item("Marie a un fils. [Son] fils a cinq ans.", 1).expl("« fils » est masculin : son fils, même si le parent est une femme.")
+                .item("Nous avons deux enfants. [Nos] enfants vont à l'école.", 1).expl("À nous + pluriel : nos enfants.")
+                .item("Mes voisins ont une voiture. [Leur] voiture est bleue.", 1).expl("À eux + singulier : leur voiture.")
+                .item("J'ai une amie. [Mon] amie habite à Lyon.", 1).expl("Devant une voyelle, on dit « mon » même au féminin : mon amie.");
+
+        // Cours 5
+        String verbes = "Cours 5 : Les verbes";
+        new Ex(e, verbes, TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Les verbes. Écrivez le verbe à l'infinitif. Exemple : je parle → parler.")
+                .item("nous mangeons → [manger]", 1).expl("nous mangeons : verbe manger.")
+                .item("je prends → [prendre]", 1).expl("je prends : verbe prendre.")
+                .item("elle fait → [faire]", 1).expl("elle fait : verbe faire.");
+        new Ex(e, verbes, TypeExercice.QCM, Competence.GRAMMAIRE, "Les verbes. À quel groupe appartient le verbe ?")
+                .qcm("choisir", "1er groupe\n* 2e groupe\n3e groupe").expl("nous choisissons : verbe en -ir avec -iss- → 2e groupe.")
+                .qcm("boire", "1er groupe\n2e groupe\n* 3e groupe").expl("Les verbes en -re sont du 3e groupe.");
+
+        // Cours 6
+        new Ex(e, "Cours 6 : La négation simple", TypeExercice.REPONSE_COURTE, Competence.GRAMMAIRE,
+                "La négation. Écrivez toute la phrase à la forme négative (ne… pas).")
+                .reponse("Je travaille le dimanche.", "Je ne travaille pas le dimanche.", 1).expl("ne + verbe + pas.")
+                .reponse("Elle est fatiguée.", "Elle n'est pas fatiguée.", 1).expl("Devant une voyelle, ne devient n'.")
+                .reponse("Nous aimons le poisson.", "Nous n'aimons pas le poisson.", 1).expl("n' + aimons + pas. « le » ne change pas après aimer.")
+                .reponse("Ils habitent à Paris.", "Ils n'habitent pas à Paris.", 1).expl("Le h de « habiter » est muet : n'habitent pas.")
+                .reponse("J'ai une voiture.", "Je n'ai pas de voiture.", 1).expl("Après pas, « une » devient « de » : pas de voiture.");
+
+        // Cours 7
+        new Ex(e, "Cours 7 : Les expressions de temps", TypeExercice.QCM, Competence.GRAMMAIRE, "Les expressions de temps. Choisissez le bon mot.")
+                .qcm("J'habite en France ___ deux ans, et j'habite toujours ici.", "* depuis\nil y a\ndans").expl("Depuis : l'action continue maintenant.")
+                .qcm("J'ai acheté ce téléphone ___ trois jours.", "* il y a\ndans\ndepuis").expl("Il y a + durée : l'action est finie, dans le passé.")
+                .qcm("Attends-moi ! J'arrive ___ dix minutes.", "* dans\nil y a\ndepuis").expl("Dans + durée : l'action est dans le futur.")
+                .qcm("Hier, j'ai dormi ___ dix heures.", "* pendant\ndans\nil y a").expl("Pendant : la durée, du début à la fin.")
+                .qcm("Je suis végétarien : je ne mange ___ de viande.", "* jamais\nsouvent\ntoujours").expl("Ne… jamais = zéro fois.");
+
+        // Cours 8
+        String professions = "Cours 8 : Les professions";
+        new Ex(e, professions, TypeExercice.ASSOCIATION, Competence.VOCABULAIRE, "Les professions. Qui fait ce travail ?")
+                .reponse("Il prépare les plats au restaurant.", "le cuisinier", 1).expl("Le cuisinier travaille en cuisine.")
+                .reponse("Il apporte les plats aux clients.", "le serveur", 1).expl("Le serveur travaille en salle.")
+                .reponse("Il fait le pain.", "le boulanger", 1).expl("Le boulanger travaille à la boulangerie.")
+                .reponse("Il soigne les malades.", "le médecin", 1).expl("Le médecin travaille à l'hôpital ou dans un cabinet.");
+        new Ex(e, professions, TypeExercice.TEXTE_A_TROUS, Competence.VOCABULAIRE, "Les professions. Écrivez le mot au féminin.")
+                .item("un serveur → une [serveuse]", 1).expl("Souvent, -eur devient -euse : une serveuse.")
+                .item("un infirmier → une [infirmière]", 1).expl("-ier devient -ière : une infirmière.");
+
+        // Cours 9
+        new Ex(e, "Cours 9 : Être et avoir", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Être et avoir. Conjuguez au présent le verbe entre parenthèses.")
+                .item("Tu [es] à la maison ? (être)", 1).expl("être : je suis, tu es, il est, nous sommes, vous êtes, ils sont.")
+                .item("Vous [êtes] prêts ? (être)", 1).expl("être avec vous : vous êtes.")
+                .item("Mes parents [sont] à Lyon. (être)", 1).expl("Mes parents = ils → ils sont.")
+                .item("Nous [avons] un rendez-vous. (avoir)", 1).expl("avoir : j'ai, tu as, il a, nous avons, vous avez, ils ont.")
+                .item("Ils [ont] deux filles. (avoir)", 1).expl("avoir avec ils : ils ont. Ne pas confondre avec ils sont.");
+
+        // Cours 10
+        new Ex(e, "Cours 10 : Le verbe aller", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Complétez avec le verbe aller au présent.")
+                .item("Je [vais] au marché.", 1).expl("je vais")
+                .item("Tu [vas] où ?", 1).expl("tu vas (avec un -s).")
+                .item("Ma fille [va] à l'école à pied.", 1).expl("Ma fille = elle → elle va.")
+                .item("Nous [allons] travailler.", 1).expl("nous allons")
+                .item("Les clients [vont] payer à la caisse.", 1).expl("Les clients = ils → ils vont.");
+
+        // Cours 11
+        String corps = "Cours 11 : Les parties du corps";
+        new Ex(e, corps, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Les parties du corps. Écrivez le nom avec « un » ou « une ».")
+                .image(image("main"), "une main|la main").expl("Attention : « main » est féminin.")
+                .image(image("oeil"), "un œil|un oeil|l'œil|l'oeil").expl("un œil, deux yeux : le pluriel est irrégulier.")
+                .image(image("oreille"), "une oreille|l'oreille").expl("On écoute avec les oreilles.")
+                .image(image("jambe"), "une jambe|la jambe").expl("une jambe, deux jambes.");
+        new Ex(e, corps, TypeExercice.QCM, Competence.VOCABULAIRE, "Les parties du corps. Choisissez le bon mot.")
+                .qcm("J'ai trop marché : j'ai mal ___ pieds.", "* aux\nau\nà la").expl("à + les = aux : j'ai mal aux pieds.");
+
+        // Cours 12
+        String reperes = "Cours 12 : Les repères temporels";
+        new Ex(e, reperes, TypeExercice.TEXTE_A_TROUS, Competence.VOCABULAIRE, "Les repères temporels. Écrivez le jour ou le mois.")
+                .item("Aujourd'hui, c'est mercredi. Demain, c'est [jeudi].", 1).expl("lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche")
+                .item("Aujourd'hui, c'est lundi. Hier, c'était [dimanche].", 1).expl("Avant lundi, c'est dimanche.")
+                .item("juin – [juillet] – août", 1).expl("Juillet est le septième mois.");
+        new Ex(e, reperes, TypeExercice.QCM, Competence.VOCABULAIRE, "Les repères temporels. Choisissez la bonne réponse.")
+                .qcm("Il est 14 h 30. Il est :", "* deux heures et demie\nquatre heures et demie\ndeux heures et quart").expl("14 h = deux heures de l'après-midi ; 30 minutes = et demie.")
+                .qcm("Je me lève. ___, je prends une douche.", "* Ensuite\nHier\nAvant-hier").expl("Ensuite (ou puis) introduit l'action suivante.");
+
+        // Cours 13 : point signalé comme difficile, donc plus de questions
+        new Ex(e, "Cours 13 : Être ou avoir (emploi)", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Être ou avoir ? Choisissez le bon verbe et écrivez-le au présent.")
+                .item("Ma fille [a] sept ans.", 1).expl("Pour l'âge, on utilise avoir : elle a sept ans.")
+                .item("Je [suis] fatigué ce soir.", 1).expl("Être + adjectif : je suis fatigué.")
+                .item("Les clients [ont] faim.", 1).expl("avoir faim : ils ont faim.")
+                .item("Nous [sommes] en retard.", 1).expl("être en retard : nous sommes en retard.")
+                .item("Tu [as] froid ? Ferme la fenêtre.", 1).expl("avoir froid, avoir chaud : tu as froid.")
+                .item("Vous [avez] besoin d'aide ?", 1).expl("avoir besoin de : vous avez besoin d'aide.")
+                .item("Mon père [est] malade.", 1).expl("Être + adjectif : il est malade.")
+                .item("Il [a] mal au dos.", 1).expl("avoir mal à : il a mal au dos.");
+
+        // Cours 14
+        String chiffres = "Cours 14 : Les chiffres";
+        new Ex(e, chiffres, TypeExercice.REPONSE_COURTE, Competence.VOCABULAIRE, "Les chiffres. Écrivez le nombre en chiffres. Exemple : douze → 12.")
+                .reponse("soixante-quatorze", "74", 1).expl("60 + 14 = 74")
+                .reponse("quatre-vingt-seize", "96", 1).expl("80 + 16 = 96")
+                .reponse("trois cent cinq", "305", 1).expl("300 + 5 = 305");
+        new Ex(e, chiffres, TypeExercice.REPONSE_COURTE, Competence.VOCABULAIRE, "Les chiffres. Écrivez le nombre en lettres. Exemple : 12 → douze.")
+                .reponse("16", "seize", 1).expl("onze, douze, treize, quatorze, quinze, seize")
+                .reponse("45", "quarante-cinq|quarante cinq", 1).expl("quarante + cinq : quarante-cinq.")
+                .reponse("80", "quatre-vingts|quatre-vingt|quatre vingts|quatre vingt", 1).expl("80 = 4 × 20 : quatre-vingts.");
+
+        // Cours 15 : 4 choix, pour limiter les bonnes réponses au hasard
+        String finale = "Cours 15 : Prononciation de la dernière lettre";
+        new Ex(e, finale, TypeExercice.QCM, Competence.ORTHOGRAPHE, "La dernière lettre. Lisez les mots à voix basse. Dans quel mot entend-on la dernière lettre ?")
+                .qcm("Un seul mot :", "* sac\ntabac\nblanc\nporc").expl("On entend le c de « sac ». Il est muet dans tabac, blanc et porc.")
+                .qcm("Un seul mot :", "* hôtel\npetit\ngrand\ntrop").expl("On entend le l de « hôtel ». Les lettres t, d et p sont souvent muettes à la fin.")
+                .qcm("Un seul mot :", "* hiver\nparler\nboulanger\npremier").expl("On entend le r de « hiver ». Dans parler, boulanger et premier, -er se prononce « é ».");
+        new Ex(e, finale, TypeExercice.QCM, Competence.ORTHOGRAPHE, "La dernière lettre. Lisez les mots à voix basse. Dans quel mot n'entend-on PAS la dernière lettre ?")
+                .qcm("Un seul mot :", "* nez\navec\nneuf\nmer").expl("Le z de « nez » est muet. On entend la fin de avec, neuf et mer.");
+        new Ex(e, finale, TypeExercice.QCM, Competence.ORTHOGRAPHE, "La fin des verbes. Choisissez la bonne réponse.")
+                .qcm("« ils parlent » : le verbe se prononce comme dans", "* il parle\nnous parlons\nvous parlez\nen parlant").expl("La fin -ent des verbes est muette : il parle et ils parlent se prononcent pareil.");
+
+        // Cours 16 : une notion par temps
+        new Ex(e, "Cours 16 : Le présent de l'indicatif", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Le présent. Conjuguez le verbe entre parenthèses.")
+                .item("Je [travaille] au centre-ville. (travailler)", 1).expl("1er groupe, avec je : -e → je travaille.")
+                .item("Nous [mangeons] à midi. (manger)", 1).expl("On garde le e devant -ons : nous mangeons.")
+                .item("Ils [finissent] à 18 heures. (finir)", 1).expl("2e groupe, avec ils : -issent → ils finissent.")
+                .item("Vous [prenez] un dessert ? (prendre)", 1).expl("vous prenez (un seul n).")
+                .item("Tu [fais] la cuisine ? (faire)", 1).expl("tu fais (avec un -s).");
+        new Ex(e, "Cours 16 : Le passé composé", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Le passé composé. Conjuguez le verbe entre parenthèses (deux mots). Exemple : Hier, il a parlé. (parler)")
+                .item("Hier, nous [avons mangé] au restaurant. (manger)", 1).expl("avoir au présent + participe passé : nous avons mangé.")
+                .item("Samedi, elle [est allée] au marché. (aller)", 1).expl("Aller se conjugue avec être, et le participe s'accorde : elle est allée.")
+                .item("Ils [ont fini] le travail à 18 heures. (finir)", 1).expl("finir → fini : ils ont fini.")
+                .item("Ce matin, tu [as pris] le bus. (prendre)", 1).expl("prendre → pris : tu as pris.")
+                .item("Hier, vous [avez fait] les courses. (faire)", 1).expl("faire → fait : vous avez fait.");
+        new Ex(e, "Cours 16 : Le futur simple", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Le futur simple (un seul mot). Conjuguez le verbe entre parenthèses. Exemple : Demain, il parlera. (parler)")
+                .item("Demain, je [travaillerai] le soir. (travailler)", 1).expl("Infinitif + -ai : je travaillerai.")
+                .item("L'année prochaine, nous [parlerons] bien français. (parler)", 1).expl("Infinitif + -ons : nous parlerons.")
+                .item("Dimanche, il [sera] à la maison. (être)", 1).expl("être est irrégulier : je serai, il sera.")
+                .item("En mars, tu [auras] trente ans. (avoir)", 1).expl("avoir est irrégulier : j'aurai, tu auras.")
+                .item("Cet été, ils [iront] à la mer. (aller)", 1).expl("aller est irrégulier : j'irai, ils iront.");
+
+        // Cours 17
+        String restauration = "Cours 17 : La restauration";
+        new Ex(e, restauration, TypeExercice.IMAGE_NOM, Competence.VOCABULAIRE, "Au restaurant. Écrivez le nom avec son article (un, une, le, la, l').")
+                .image(image("couteau"), "un couteau|le couteau").expl("On coupe la viande avec un couteau.")
+                .image(image("cuillere"), "une cuillère|une cuiller|la cuillère|la cuiller").expl("On mange la soupe avec une cuillère.")
+                .image(image("addition"), "l'addition|une addition|un ticket|le ticket|une facture|la facture|la note|une note").expl("À la fin du repas, le client demande l'addition.");
+        new Ex(e, restauration, TypeExercice.QCM, Competence.VOCABULAIRE, "Au restaurant. Choisissez la bonne réponse.")
+                .qcm("Des clients arrivent. Le serveur dit :", "* Bonjour, vous avez réservé ?\nVous voulez l'addition ?\nAu revoir, bonne journée !").expl("On accueille les clients et on demande s'ils ont une réservation.")
+                .qcm("Le serveur prend la commande poliment :", "* Vous avez choisi ?\nTu veux quoi ?\nMangez !").expl("Avec les clients, on utilise « vous ».")
+                .qcm("Le client dit : « Mon plat est froid. » Le serveur répond :", "* Je suis désolé, je le rapporte en cuisine.\nBon appétit !\nC'est 15 euros.").expl("On s'excuse, puis on propose une solution.")
+                .qcm("Pour la cuisson d'un steak, le client dit :", "* À point, s'il vous plaît.\nEn terrasse, s'il vous plaît.\nEn espèces, s'il vous plaît.").expl("Les cuissons : bleu, saignant, à point, bien cuit.");
+        Ex dialogue = new Ex(e, restauration, TypeExercice.VRAI_FAUX, Competence.COMPREHENSION_ECRITE,
+                "Lisez le dialogue au restaurant. Puis répondez : vrai ou faux ?");
+        dialogue.ex.setSupport("""
+                — Bonsoir, vous avez une table pour trois personnes ?
+                — Oui, à côté de la fenêtre. Voici la carte.
+                — Merci. Quel est le plat du jour ?
+                — C'est le poulet avec du riz. Il n'y a plus de poisson ce soir.
+                — Alors deux plats du jour et une salade, s'il vous plaît.
+                — Et comme boisson ?
+                — Une carafe d'eau. Nous ne buvons pas d'alcool.""");
+        dialogue.reponse("Les clients sont trois.", "vrai", 1).expl("« Une table pour trois personnes. »")
+                .reponse("Ils peuvent commander du poisson.", "faux", 1).expl("« Il n'y a plus de poisson ce soir. »")
+                .reponse("Ils commandent trois plats du jour.", "faux", 1).expl("Ils commandent deux plats du jour et une salade.")
+                .reponse("Ils boivent de l'eau.", "vrai", 1).expl("« Une carafe d'eau. »");
+
+        // Compréhension générale
+        Ex message = new Ex(e, "Compréhension d'un message", TypeExercice.QCM, Competence.COMPREHENSION_ECRITE,
+                "Lisez le message. Puis choisissez la bonne réponse.");
+        message.ex.setSupport("""
+                Bonjour Nadia,
+                Je ne peux pas venir au cours demain : mon fils est malade et nous allons chez le médecin à 10 heures.
+                Est-ce que tu peux prendre les exercices pour moi ? Je passerai chez toi jeudi soir, après le travail.
+                Merci beaucoup !
+                Elena""");
+        message.qcm("Qui écrit le message ?", "* Elena\nNadia\nle médecin").expl("La personne qui écrit signe à la fin : Elena.")
+                .qcm("Pourquoi Elena ne vient-elle pas au cours ?", "* Son fils est malade.\nElle est malade.\nElle travaille.").expl("« Mon fils est malade. »")
+                .qcm("Qu'est-ce que Nadia doit faire ?", "* prendre les exercices\naller chez le médecin\ngarder l'enfant").expl("« Est-ce que tu peux prendre les exercices pour moi ? »")
+                .qcm("Quand Elena va-t-elle chez Nadia ?", "* jeudi soir\ndemain à 10 heures\njeudi matin").expl("« Je passerai chez toi jeudi soir. »");
+
+        // Points pas encore vus en cours : ils servent à choisir la suite du programme
+        new Ex(e, "Pas encore vu : articles et prépositions", TypeExercice.TEXTE_A_TROUS, Competence.GRAMMAIRE,
+                "Pour aller plus loin. Complétez avec : au, chez, de la, du ou en.")
+                .item("Le matin, je bois [du] café.", 1).expl("Quantité non comptée, masculin : du café.")
+                .item("Je voudrais [de la] salade, s'il vous plaît.", 1).expl("Quantité non comptée, féminin : de la salade.")
+                .item("J'habite [en] France.", 1).expl("Pays féminin : en France.")
+                .item("Il est malade, il va [chez] le médecin.", 1).expl("chez + personne : chez le médecin.");
+        new Ex(e, "Pas encore vu : questions, comparaison et pronoms compléments", TypeExercice.QCM, Competence.GRAMMAIRE,
+                "Pour aller plus loin. Choisissez la bonne réponse.")
+                .qcm("— ___ tu pars ? — Lundi matin.", "* Quand est-ce que\nOù est-ce que\nPourquoi est-ce que").expl("Lundi matin = un moment → quand.")
+                .qcm("Le train est ___ rapide que le bus.", "* plus\ntrès\nbeaucoup").expl("Comparaison : plus… que.")
+                .qcm("— Tu connais ce restaurant ? — Oui, je ___ connais.", "* le\nlui\nil").expl("« le » remplace « ce restaurant » : je le connais.")
+                .qcm("Quand j'étais petit, je ___ à la campagne.", "* habitais\nhabiterai\nhabite").expl("Une situation dans le passé : l'imparfait, j'habitais.");
+
+        // Production écrite, corrigée par le formateur
+        new Ex(e, "Production écrite", TypeExercice.PRODUCTION_LIBRE, Competence.PRODUCTION_ECRITE,
+                "Écrivez. Votre formateur corrigera ces deux textes.")
+                .item("Présentez-vous en 5 phrases : votre nom ou un prénom inventé, votre pays, votre famille, votre travail, ce que vous aimez.", 5)
+                .expl("Notation sur 5 : consigne respectée (1), phrases complètes (1), verbes (1), accords (1), vocabulaire et orthographe (1).")
+                .item("Qu'est-ce que vous avez fait le week-end dernier ? Qu'est-ce que vous ferez le week-end prochain ? Écrivez 5 phrases.", 5)
+                .expl("Notation sur 5 : consigne respectée (1), passé composé (1), futur (1), mots de temps (1), phrases compréhensibles (1).");
         return e;
     }
 
